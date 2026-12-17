@@ -11,8 +11,10 @@ const ar = {
   hero: {
     sub: "تصوير وفيديو وإدارة صفحات وإعلانات. نُظهر عملك كما يجب أن يُرى، ونوصل الناس إليك.",
     work: "شاهد أعمالنا",
-    film: "شاهد الفيلم",
-    caption: "لقطة من فيلم صنعناه. لم يتغيّر الطبق، لكن الناس صاروا يرونه.",
+    /** تحت الرسمات، كلمة لكل رسمة وبالترتيب نفسه: كاميرا، لوح الإخراج، كرة، شعار، هاتف، هدف، عين. */
+    craft: ["نصوّر", "نُخرج", "نحرّك", "نصمّم", "ننشر", "نُعلن", "فيراك الناس"],
+    pause: "إيقاف الحركة",
+    play: "تشغيل الحركة",
     pick: "اختر نوع عملك",
     pickLead: "وشاهد ما نقدّمه له، مع فكرة ريلز مجانية.",
   },
@@ -127,8 +129,9 @@ const en: typeof ar = {
   hero: {
     sub: "Photography, video, social media and ads. We show your work the way it should be seen, and help people find you.",
     work: "See our work",
-    film: "Watch the film",
-    caption: "From a film we made. The food never changed. People can see it now.",
+    craft: ["Shoot", "Film", "Animate", "Design", "Post", "Advertise", "Get seen"],
+    pause: "Stop the motion",
+    play: "Play the motion",
     pick: "Choose your business",
     pickLead: "See what we do for it, with a free reel idea.",
   },

@@ -1,28 +1,22 @@
 ---
-/** The home page opening: one line, and one moment from a film of our own.
- *  The only movement is the moment itself, once: the plate sits alone in the dark, a lens opens on it, and everyone can see it.
- *  Nothing changes size or place. Without scripts, or with less motion, the bright picture is simply there. */
+/** The home page opening: one line, and what we do, drawn.
+ *  Seven drawings turn into each other around a circle that never moves (src/lib/drawings.ts, sketch.ts and craft.ts).
+ *  The words under them name each one and lead to its service. Pointing at a word brings its drawing.
+ *  Without scripts, or with less motion, the camera is simply there. */
 import { buttonVariants } from "@/components/ui/button"
-import { filmBySlug } from "@/data/films"
 import { defaultHeadline } from "@/data/sectors"
-import type { Lang } from "@/data/types"
-import { fill, ui } from "@/data/ui"
-import { base, href } from "@/lib/routes"
+import { services } from "@/data/services"
+import type { Lang, ServiceId } from "@/data/types"
+import { ui } from "@/data/ui"
+import { drawing, roles, toPath } from "@/lib/drawings"
+import { href } from "@/lib/routes"
 
 const { lang } = Astro.props as { lang: Lang }
 const u = ui[lang]
-const film = filmBySlug("bistahal")
-const pic = (name: string) => ({
-  src: `${base}films/${film.slug}-${name}-s.webp`,
-  srcset: `${base}films/${film.slug}-${name}-s.webp 720w, ${base}films/${film.slug}-${name}.webp 1280w`,
-  sizes: "(max-width: 759px) 92vw, (max-width: 1400px) 46vw, 620px",
-  width: 1280,
-  height: 1280,
-  alt: "",
-  loading: "eager",
-  decoding: "async",
-  fetchpriority: "high",
-} as const)
+/** In the order of the drawings. The last one, the eye, is what all of it is for. */
+const order: ServiceId[] = ["photography", "video-production", "motion-graphics", "branding", "social-media-management", "paid-ads"]
+const camera = drawing(0).rest
+const words = u.hero.craft.map((text, i) => ({ text, service: services.find((s) => s.id === order[i]) }))
 ---
 
 <section class="hero">
@@ -38,34 +32,40 @@ const pic = (name: string) => ({
         <a class="link" href="#work">{u.hero.work}</a>
       </div>
     </div>
-    <div class="moment">
-      <a href={href(lang, `work/${film.slug}/`)} data-film={film.slug}>
-        <img class="before" {...pic("before")} />
-        <img class="after" {...pic("still")} />
-        <span class="watch">
-          <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M8 5v14l11-7z" fill="currentColor"></path></svg>
-          {u.hero.film}
-          <small>{fill(u.work.seconds, { n: film.seconds })}</small>
-        </span>
-      </a>
-      <script is:inline>
-        {
-          // The lens waits for both pictures, so it never opens on an empty one.
-          if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
-            const a = document.currentScript.previousElementSibling
-            const [before, after] = a.querySelectorAll("img")
-            a.classList.add("dark")
-            Promise.all([before.decode(), after.decode()])
-              .catch(() => {})
-              .then(() => requestAnimationFrame(() => a.classList.replace("dark", "open")))
-            after.addEventListener("animationend", () => a.classList.remove("open"))
-          }
-        }
-      </script>
-      <p class="small">{u.hero.caption}</p>
+    <div class="craft" data-craft>
+      <div class="panel">
+        <svg viewBox="0 0 600 600" aria-hidden="true">
+          {roles.map(({ name, closed }, i) => <path class={name} d={toPath(camera[i], closed)} />)}
+        </svg>
+        <button type="button" hidden aria-label={u.hero.pause} data-pause={u.hero.pause} data-play={u.hero.play}>
+          <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+            <path class="stop" d="M9 6v12M15 6v12"></path>
+            <path class="start" d="M8 5.5v13l10.5-6.5z"></path>
+          </svg>
+        </button>
+      </div>
+      <ul>
+        {words.map(({ text, service }, i) => (
+          <li data-on={i === 0 ? "" : undefined}>
+            {service ? <a href={href(lang, `services/${service.id}/`)} aria-label={`${text}: ${service.name[lang]}`}>{text}</a> : <span>{text}</span>}
+          </li>
+        ))}
+      </ul>
     </div>
   </div>
 </section>
+
+<script>
+  // The camera is already on the page. The motion comes after the page has opened, so it never delays it.
+  const begin = () => {
+    const root = document.querySelector<HTMLElement>("[data-craft]")
+    const load = () => root && import("@/lib/craft").then(({ craft }) => craft(root))
+    if ("requestIdleCallback" in window) requestIdleCallback(load, { timeout: 2000 })
+    else setTimeout(load, 300)
+  }
+  if (document.readyState === "complete") begin()
+  else addEventListener("load", begin, { once: true })
+</script>
 
 <style>
   .hero {
@@ -83,96 +83,93 @@ const pic = (name: string) => ({
     gap: 14px 28px;
     margin-top: 28px;
   }
-  .moment a {
-    /* Where the plate is, and how tall the lens must be, in this shape of picture. */
-    --y: 40.5%;
-    --k: 1;
+  .panel {
     position: relative;
-    display: block;
-    overflow: hidden;
     aspect-ratio: 1;
     border-radius: var(--round);
     background: var(--muted);
   }
-  img {
+  .panel > svg {
     position: absolute;
     inset: 0;
     width: 100%;
     height: 100%;
-    object-fit: cover;
-    object-position: 50% 8%;
   }
-  .watch {
+  path {
+    fill: none;
+    stroke: var(--foreground);
+    stroke-width: clamp(1.6px, 0.16vw, 2.2px);
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    vector-effect: non-scaling-stroke;
+  }
+  :is(.backB, .body, .ring) {
+    fill: #fff;
+  }
+  :is(.backA, .tool) {
+    fill: #f1dfe4;
+  }
+  .core {
+    fill: var(--primary);
+    stroke: var(--primary);
+  }
+  button {
     position: absolute;
-    inset-inline-start: clamp(12px, 1.4vw, 20px);
-    bottom: clamp(12px, 1.4vw, 20px);
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    padding: 9px 18px;
-    padding-inline-start: 14px;
+    inset-inline-end: 6px;
+    bottom: 6px;
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
     border-radius: 999px;
-    background: #fff;
-    line-height: 1.7;
-    transition:
-      background-color 300ms,
-      color 300ms;
+    cursor: pointer;
   }
-  .watch svg {
-    color: var(--primary);
-    transition: color 300ms;
+  button[hidden] {
+    display: none;
   }
-  .watch small {
-    font-size: var(--t5);
+  button path {
+    stroke: var(--muted-foreground);
+    transition: stroke 300ms;
+  }
+  button:hover path {
+    stroke: var(--foreground);
+  }
+  button:not([data-off]) .start,
+  button[data-off] .stop {
+    display: none;
+  }
+  ul {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    column-gap: 8px;
+    margin-top: 6px;
+  }
+  li :is(a, span) {
+    display: block;
+    padding-block: 9px;
     color: var(--muted-foreground);
-    transition: color 300ms;
+    transition: color 500ms;
+  }
+  li[data-on] :is(a, span) {
+    color: var(--primary);
   }
   @media (hover: hover) {
-    a:hover .watch,
-    a:hover .watch :is(svg, small) {
-      color: #fff;
+    li a:hover {
+      color: var(--primary);
     }
-    a:hover .watch {
-      background: var(--primary);
-    }
-  }
-  .moment .small {
-    margin-top: 12px;
   }
   @media (max-width: 759px) {
-    .moment a {
-      --y: 48.5%;
-      --k: 1.25;
+    .panel {
       aspect-ratio: 5 / 4;
     }
-  }
-
-  /* Six blades, like the lens in the logo. They open from the middle of the plate. */
-  a:not(.dark, .open) .before {
-    visibility: hidden;
-  }
-  a:is(.dark, .open) {
-    background: #3d0b1e;
-  }
-  .dark .after {
-    clip-path: circle(0);
-  }
-  .open .after {
-    animation: lens 1150ms cubic-bezier(0.6, 0, 0.2, 1) 650ms backwards;
-  }
-  @keyframes lens {
-    from {
-      clip-path: polygon(50% var(--y), 50% var(--y), 50% var(--y), 50% var(--y), 50% var(--y), 50% var(--y));
+    /* The English words are longer and need two lines. */
+    ul:lang(en) {
+      justify-content: start;
+      column-gap: 22px;
     }
-    to {
-      clip-path: polygon(
-        50% calc(var(--y) - 92% * var(--k)),
-        130% calc(var(--y) - 46% * var(--k)),
-        130% calc(var(--y) + 46% * var(--k)),
-        50% calc(var(--y) + 92% * var(--k)),
-        -30% calc(var(--y) + 46% * var(--k)),
-        -30% calc(var(--y) - 46% * var(--k))
-      );
+    li:lang(en) :is(a, span) {
+      padding-block: 10px;
     }
   }
 </style>

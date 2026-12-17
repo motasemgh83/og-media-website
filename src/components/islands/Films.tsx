@@ -1,4 +1,4 @@
-import { useEffect, useEffectEvent, useRef, useState } from "react"
+import { useEffect, useRef, useState } from "react"
 import { flushSync } from "react-dom"
 import { Button, buttonVariants } from "@/components/ui/button"
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog"
@@ -48,20 +48,6 @@ export function Films({ lang, films }: { lang: Lang; films: FilmCard[] }) {
     void film.current?.play().catch(() => {})
     shut.current = openLayer(() => setOpen(null))
   }
-
-  // A link anywhere on the page can open one of these films here. Without this script it leads to the film's own page.
-  const tap = useEffectEvent((e: MouseEvent) => {
-    const from = (e.target as Element).closest<HTMLAnchorElement>("a[data-film]")
-    const f = films.find((x) => x.slug === from?.dataset.film)
-    if (!from || !f || plain(e)) return
-    e.preventDefault()
-    start(f, from)
-  })
-  useEffect(() => {
-    const on = (e: MouseEvent) => tap(e)
-    document.addEventListener("click", on)
-    return () => document.removeEventListener("click", on)
-  }, [])
 
   return (
     <>
