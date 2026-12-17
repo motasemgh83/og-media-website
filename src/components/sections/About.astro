@@ -1,0 +1,49 @@
+---
+/** Who we are, in one breath. The words darken as you read down. */
+import type { Lang } from "@/data/types"
+import { ui } from "@/data/ui"
+
+const { lang } = Astro.props as { lang: Lang }
+const a = ui[lang].about
+const words = a.text.split(" ")
+---
+
+<section class="section">
+  <div class="wrap">
+    <h2 class="kicker">{a.label}</h2>
+    <p class="h2">{words.map((w, i) => <><span style={`--i:${((i / words.length) * 22).toFixed(1)}%`}>{w}</span>{" "}</>)}</p>
+  </div>
+</section>
+
+<style>
+  .wrap {
+    text-align: center;
+  }
+  p {
+    max-width: 25em;
+    margin-inline: auto;
+    line-height: 1.65;
+    text-wrap: balance;
+  }
+  html[lang="en"] p {
+    line-height: 1.32;
+    letter-spacing: -0.022em;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    @supports (animation-timeline: view()) {
+      p {
+        view-timeline: --say block;
+      }
+      span {
+        animation: ink linear both;
+        animation-timeline: --say;
+        animation-range: cover calc(14% + var(--i)) cover calc(20% + var(--i));
+      }
+      @keyframes ink {
+        from {
+          color: #a3999c;
+        }
+      }
+    }
+  }
+</style>

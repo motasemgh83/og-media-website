@@ -1,0 +1,90 @@
+---
+import Photo from "@/components/brand/Photo.astro"
+import Book from "@/components/sections/Book.astro"
+import Faq from "@/components/sections/Faq.astro"
+import Others from "@/components/sections/Others.astro"
+import Top from "@/components/sections/Top.astro"
+import { servicesFaq } from "@/data/faq"
+import { sectors } from "@/data/sectors"
+import { seo } from "@/data/seo"
+import { services } from "@/data/services"
+import type { Lang } from "@/data/types"
+import { ui } from "@/data/ui"
+import Base from "@/layouts/Base.astro"
+import { href } from "@/lib/routes"
+import { crumbs as crumbSchema, faqSchema } from "@/lib/schema"
+
+const { lang } = Astro.props as { lang: Lang }
+const path = "services/"
+const meta = seo[path][lang]
+const u = ui[lang]
+const crumbs = [
+  { name: u.nav.home, path: href(lang) },
+  { name: u.nav.services, path: href(lang, path) },
+]
+---
+
+<Base {lang} {path} title={meta.title} description={meta.description} schema={[crumbSchema(crumbs), faqSchema(servicesFaq, lang)]}>
+  <Top {crumbs} kicker={lang === "ar" ? "خدمات دعاية وإعلان وتسويق في الأردن" : "Advertising and creative services in Jordan"} title={lang === "ar" ? "ما الذي ينقص مشروعك؟" : "What is your business missing?"} lead={u.services.lead} />
+  <section>
+    <ul class="wrap">
+      {
+        services.map((s, i) => (
+          <li>
+            <a href={href(lang, `services/${s.id}/`)}>
+              <span class="frame">
+                <Photo name={s.id} alt="" shape="service" sizes="(max-width: 759px) 34vw, 50vw" eager={i < 3} />
+              </span>
+              <div class="words">
+                <h2 class="h3">{s.name[lang]}</h2>
+                <p>{s.line[lang]}</p>
+              </div>
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+  <Others title={u.services.forWho} shape="sector" links={sectors.map((s) => ({ id: s.id, name: s.chip[lang], url: href(lang, `for/${s.id}/`) }))} />
+  <Book {lang} />
+  <Faq {lang} items={servicesFaq} />
+</Base>
+
+<style>
+  ul.wrap {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: clamp(32px, 3.4vw, 48px) var(--col);
+  }
+  .words {
+    margin-top: 14px;
+  }
+  p {
+    color: var(--muted-foreground);
+  }
+  @media (max-width: 999px) {
+    ul.wrap {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  /* On a phone: a small picture with its words beside it. */
+  @media (max-width: 759px) {
+    ul.wrap {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 18px;
+    }
+    a {
+      display: grid;
+      grid-template-columns: 112px minmax(0, 1fr);
+      align-items: center;
+      gap: 16px;
+    }
+    .words {
+      margin: 0;
+    }
+    p {
+      font-size: var(--t5);
+      line-height: 1.65;
+    }
+  }
+</style>

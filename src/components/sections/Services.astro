@@ -1,0 +1,139 @@
+---
+/** Six services in a calm list, and the picture beside it follows the one you are on. On a phone: six equal pictures. */
+import Photo from "@/components/brand/Photo.astro"
+import { services } from "@/data/services"
+import type { Lang } from "@/data/types"
+import { ui } from "@/data/ui"
+import { href } from "@/lib/routes"
+
+const { lang } = Astro.props as { lang: Lang }
+const u = ui[lang].services
+---
+
+<section class="section" id="services">
+  <div class="wrap half" data-services>
+    <div class="text">
+      <h2 class="h2">{u.title}</h2>
+      <p class="lead">{u.lead}</p>
+      <ul class="rows">
+        {
+          services.map((s, i) => (
+            <li class:list={{ on: i === 0 }}>
+              <a href={href(lang, `services/${s.id}/`)}>
+                <span class="frame">
+                  <Photo name={s.id} alt="" shape="service" sizes="46vw" />
+                </span>
+                <h3 class="h3">{s.name[lang]}</h3>
+                <span class="more">
+                  <span>{s.line[lang]}</span>
+                </span>
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+    <div class="frame show" aria-hidden="true">
+      {services.map((s, i) => <Photo name={s.id} alt="" shape="service" sizes="(max-width: 759px) 1px, 50vw" class={i === 0 ? "on" : undefined} />)}
+    </div>
+  </div>
+</section>
+
+<style>
+  ul {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    margin-top: 20px;
+    border-bottom: 1px solid var(--border);
+  }
+  li {
+    display: grid;
+    flex: 1 1 auto;
+  }
+  a {
+    display: grid;
+    align-content: center;
+    padding-block: 13px;
+  }
+  a .frame {
+    display: none;
+  }
+  h3 {
+    color: var(--muted-foreground);
+    transition: color 300ms;
+  }
+  .on h3 {
+    color: var(--foreground);
+  }
+  .more {
+    display: grid;
+    grid-template-rows: 0fr;
+    color: var(--muted-foreground);
+    transition: grid-template-rows 500ms var(--ease);
+  }
+  .more span {
+    overflow: hidden;
+  }
+  .on .more {
+    grid-template-rows: 1fr;
+  }
+  .show :global(img) {
+    opacity: 0;
+    transition: opacity 500ms;
+  }
+  .show :global(img.on) {
+    opacity: 1;
+  }
+  /* Where rows are tight, an opening line would push the next row under the pointer. Name and picture are enough. */
+  @media (min-width: 760px) and (max-width: 1179px) {
+    .more {
+      display: none;
+    }
+  }
+  @media (max-width: 759px) {
+    .show {
+      display: none;
+    }
+    ul {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 22px var(--col);
+      border: 0;
+    }
+    li {
+      border: 0 !important;
+    }
+    a {
+      align-content: start;
+      padding: 0;
+    }
+    a .frame {
+      display: block;
+    }
+    h3 {
+      margin-top: 10px;
+      font-size: var(--t4);
+      color: var(--foreground);
+    }
+    .more {
+      display: none;
+    }
+  }
+</style>
+
+<script>
+  const box = document.querySelector("[data-services]")
+  if (box) {
+    const rows = [...box.querySelectorAll("li")]
+    const pics = [...box.querySelectorAll(".show img")]
+    const pick = (i: number) => {
+      rows.forEach((r, k) => r.classList.toggle("on", k === i))
+      pics.forEach((p, k) => p.classList.toggle("on", k === i))
+    }
+    rows.forEach((r, i) => {
+      r.addEventListener("pointerenter", () => pick(i))
+      r.addEventListener("focusin", () => pick(i))
+    })
+  }
+</script>

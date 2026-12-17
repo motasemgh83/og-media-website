@@ -1,0 +1,156 @@
+---
+import Book from "@/components/sections/Book.astro"
+import Faq from "@/components/sections/Faq.astro"
+import Others from "@/components/sections/Others.astro"
+import Top from "@/components/sections/Top.astro"
+import Work from "@/components/sections/Work.astro"
+import { alts } from "@/data/photos"
+import { seo } from "@/data/seo"
+import { serviceById, services } from "@/data/services"
+import type { Lang, ServiceId } from "@/data/types"
+import { ui } from "@/data/ui"
+import Base from "@/layouts/Base.astro"
+import { href } from "@/lib/routes"
+import { crumbs as crumbSchema, faqSchema, serviceSchema } from "@/lib/schema"
+
+const { lang, id } = Astro.props as { lang: Lang; id: ServiceId }
+const s = serviceById(id)
+const path = `services/${id}/`
+const meta = seo[path][lang]
+const u = ui[lang]
+const crumbs = [
+  { name: u.nav.home, path: href(lang) },
+  { name: u.nav.services, path: href(lang, "services/") },
+  { name: s.name[lang], path: href(lang, path) },
+]
+const hasFilms = id === "motion-graphics" || id === "video-production"
+---
+
+<Base {lang} {path} title={meta.title} description={meta.description} schema={[serviceSchema(s, lang), crumbSchema(crumbs), faqSchema(s.faq, lang)]} image={`/og/${lang}-${id}.jpg`}>
+  <Top {crumbs} kicker={meta.keyword} title={s.promise[lang]} lead={s.intro[lang]} book={u.nav.book} photo={{ name: id, alt: alts[id][lang], shape: "service" }} />
+
+  <section class="section">
+    <div class="wrap half">
+      <h2 class="h2">{u.services.includes}</h2>
+      <ul class="rows">
+        {
+          s.includes.map((i) => (
+            <li>
+              <h3 class="h3">{i.what[lang]}</h3>
+              <p>{i.why[lang]}</p>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap">
+      <h2 class="h2">{u.services.how}</h2>
+      <ol>
+        {
+          s.steps.map((step, i) => (
+            <li>
+              <span>{i + 1}</span>
+              <p>{step[lang]}</p>
+            </li>
+          ))
+        }
+      </ol>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap">
+      <h2 class="h2">{u.services.price}</h2>
+      <p class="lead">{u.services.priceLead}</p>
+      <div class="half price">
+        {
+          ([["up", u.services.up], ["down", u.services.down]] as const).map(([way, name]) => (
+            <div>
+              <h3 class="h3">
+                <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+                  <path d={way === "up" ? "M12 20V5M6 11l6-6 6 6" : "M12 4v15M6 13l6 6 6-6"} fill="none" stroke="currentColor" stroke-width="1.6" />
+                </svg>
+                {name}
+              </h3>
+              <ul class="rows">
+                {s.price[way].map((x) => (
+                  <li>{x[lang]}</li>
+                ))}
+              </ul>
+            </div>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  {hasFilms && <Work {lang} />}
+  <Book {lang} service={id} />
+  <Faq {lang} items={s.faq} />
+  <Others title={u.services.other} shape="service" links={services.filter((x) => x.id !== id).map((x) => ({ id: x.id, name: x.name[lang], url: href(lang, `services/${x.id}/`) }))} />
+</Base>
+
+<style>
+  ul {
+    border-bottom: 1px solid var(--border);
+  }
+  ul li {
+    padding-block: 16px;
+  }
+  ul p {
+    margin-top: 2px;
+    color: var(--muted-foreground);
+  }
+  .price {
+    margin-top: 24px;
+  }
+  .price h3 {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+  .price svg {
+    color: var(--primary);
+  }
+  .price li {
+    padding-block: 12px;
+  }
+  ol {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: var(--col);
+    margin-top: 24px;
+  }
+  ol li {
+    padding-top: 16px;
+    border-top: 1px solid var(--foreground);
+  }
+  ol span {
+    font-size: var(--t3);
+    color: var(--primary);
+  }
+  ol p {
+    margin-top: 2px;
+  }
+  @media (max-width: 759px) {
+    ol {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 0;
+      border-bottom: 1px solid var(--border);
+    }
+    ol li {
+      display: grid;
+      grid-template-columns: 34px minmax(0, 1fr);
+      align-items: baseline;
+      padding-block: 14px;
+      border-color: var(--border);
+    }
+    ol p {
+      margin: 0;
+    }
+  }
+</style>

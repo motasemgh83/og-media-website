@@ -1,0 +1,82 @@
+---
+/** The booking. One question at a time beside a quiet picture of Amman. */
+import Photo from "@/components/brand/Photo.astro"
+import { Booking } from "@/components/islands/Booking"
+import { site } from "@/config/site"
+import { sectors } from "@/data/sectors"
+import { services } from "@/data/services"
+import type { Lang, SectorId, ServiceId } from "@/data/types"
+import { ui } from "@/data/ui"
+
+interface Props {
+  lang: Lang
+  sector?: SectorId
+  service?: ServiceId
+  /** On the booking page this section is the top of the page. */
+  h1?: string
+}
+const { lang, sector, service, h1 } = Astro.props
+const b = ui[lang].book
+const H = h1 ? "h1" : "h2"
+const form = {
+  lang,
+  sector,
+  service,
+  level: h1 ? ("h2" as const) : ("h3" as const),
+  sectors: sectors.map((s) => ({ id: s.id, name: s.chip[lang] })),
+  services: services.map((s) => ({ id: s.id, name: s.short[lang] })),
+}
+const alt = lang === "ar" ? "علم الأردن فوق بيوت عمّان" : "The Jordanian flag above the houses of Amman"
+---
+
+<section class:list={[{ section: !h1, top: h1 }]} id="book">
+  <div class="wrap half">
+    <div class="text">
+      <H class="h2">{h1 ?? b.title}</H>
+      <p class="lead">{b.lead}</p>
+      {
+        site.whatsapp && (
+          <noscript>
+            <p>
+              <a class="link" href={`https://wa.me/${site.whatsapp}`}>{b.direct}</a>
+            </p>
+          </noscript>
+        )
+      }
+      {h1 ? <Booking client:load {...form} /> : <Booking client:visible={{ rootMargin: "400px" }} {...form} />}
+      <script is:inline>
+        {
+          // A tap that comes before the form wakes up is kept, and counted as soon as it does.
+          const form = document.currentScript.previousElementSibling
+          let tap
+          form.addEventListener("click", (e) => form.hasAttribute("ssr") && (tap = e.target.closest("button")))
+          form.addEventListener("astro:hydrate", () => setTimeout(() => tap?.isConnected && tap.click(), 60))
+          // Fetch its scripts once the page has loaded, so it is ready by the time someone reaches it.
+          addEventListener("load", () => ["component-url", "renderer-url"].forEach((u) => import(form.getAttribute(u))))
+        }
+      </script>
+    </div>
+    <div class="frame"><Photo name="amman" {alt} shape="service" sizes="(max-width: 759px) 1px, 50vw" /></div>
+  </div>
+</section>
+
+<style>
+  .text {
+    justify-content: flex-start;
+  }
+  .lead {
+    margin: 6px 0 24px;
+  }
+  .frame :global(img) {
+    object-position: 12% 100%;
+  }
+  .top {
+    padding-top: clamp(16px, 2.4vw, 40px);
+  }
+  /* On a phone the questions have their own pictures. */
+  @media (max-width: 759px) {
+    .frame {
+      display: none;
+    }
+  }
+</style>

@@ -1,0 +1,29 @@
+---
+/** A photo from public/photos, in three sizes. Made with scripts/photo.py. */
+interface Props {
+  name: string
+  alt: string
+  /** How wide it is shown, for the browser to pick the right file. */
+  sizes: string
+  class?: string
+  shape?: "sector" | "service" | "wide" | "sample"
+  eager?: boolean
+  style?: string
+}
+const { name, alt, sizes, class: cls, shape = "sector", eager, style } = Astro.props
+const [w, h] = { sector: [1600, 1280], service: [1280, 1600], wide: [2400, 1200], sample: [900, 1120] }[shape]
+---
+
+<img
+  src={`/photos/${name}-s.webp`}
+  srcset={`/photos/${name}-xs.webp ${w / 4}w, /photos/${name}-s.webp ${w / 2}w, /photos/${name}.webp ${w}w`}
+  {sizes}
+  width={w}
+  height={h}
+  {alt}
+  class={cls}
+  {style}
+  loading={eager ? "eager" : "lazy"}
+  fetchpriority={eager ? "high" : undefined}
+  decoding="async"
+/>

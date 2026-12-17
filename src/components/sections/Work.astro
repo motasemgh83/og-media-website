@@ -1,0 +1,178 @@
+---
+/** The films, always the same size. The words take the column that is left. */
+import { Films } from "@/components/islands/Films"
+import { films } from "@/data/films"
+import type { Lang } from "@/data/types"
+import { ui } from "@/data/ui"
+import { buttonVariants } from "@/components/ui/button"
+import { href } from "@/lib/routes"
+
+interface Props {
+  lang: Lang
+  title?: string
+  /** A film that is already on this page. */
+  except?: string
+  /** On the work page itself the films come first and the words beside them lead to booking. */
+  bare?: boolean
+}
+const { lang, title, except, bare } = Astro.props
+const u = ui[lang]
+const list = films.filter((f) => f.slug !== except).map((f) => ({ slug: f.slug, title: f.title[lang], line: f.line[lang], url: href(lang, `work/${f.slug}/`), for: f.for }))
+---
+
+<section class:list={["work", { section: !bare }]} id="work" aria-label={title ?? u.work.title}>
+  <div class:list={["wrap", "four", { bare, two: list.length === 2 }]}>
+    <div class="words">
+      <h2 class="h2">{bare ? u.work.liked : (title ?? u.work.title)}</h2>
+      <p class="lead">{bare ? u.work.likedText : u.work.lead}</p>
+      {
+        bare ? (
+          <a class={buttonVariants({ variant: "book", size: "hero" })} href="#book">
+            {u.nav.book}
+          </a>
+        ) : (
+          <a class="link" href={href(lang, "work/")}>
+            {u.work.more}
+          </a>
+        )
+      }
+    </div>
+    <Films client:idle {lang} films={list} />
+  </div>
+</section>
+
+<style>
+  .four {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 28px var(--col);
+  }
+  .words {
+    align-self: center;
+    padding-bottom: 64px;
+  }
+  .two .words {
+    grid-column: span 2;
+  }
+  .bare .words {
+    order: 2;
+    padding-inline-start: 8px;
+  }
+  .words p {
+    margin-top: 6px;
+  }
+  .words a {
+    display: inline-flex;
+    margin-top: 22px;
+  }
+  .work :global(.films) {
+    display: grid;
+    grid-column: span 3;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--col);
+  }
+  .two :global(.films) {
+    grid-column: span 2;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .work :global(.film) {
+    display: block;
+  }
+  .work :global(.film .frame) {
+    aspect-ratio: 9 / 16;
+  }
+  .work :global(.frame video) {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    /* The cover stays until the film really moves, and comes back when it stops. */
+    opacity: 0;
+    transition:
+      opacity 300ms,
+      scale 1000ms var(--ease);
+  }
+  .work :global(.frame video[data-on]) {
+    opacity: 1;
+  }
+  .work :global(.play) {
+    position: absolute;
+    inset-inline-start: 14px;
+    bottom: 14px;
+    display: grid;
+    place-items: center;
+    width: 46px;
+    height: 46px;
+    border-radius: 50%;
+    background: #fff;
+    color: var(--primary);
+    transition:
+      background-color 300ms,
+      color 300ms;
+  }
+  .work :global(.name) {
+    display: block;
+    margin-top: 14px;
+    font-size: var(--t3);
+    font-weight: 500;
+    line-height: 1.5;
+  }
+  .work :global(.line) {
+    display: block;
+    font-size: var(--t5);
+    line-height: 1.7;
+    color: var(--muted-foreground);
+  }
+  @media (hover: hover) {
+    .work :global(.film:hover video) {
+      scale: 1.035;
+    }
+    .work :global(.film:hover .play) {
+      background: var(--primary);
+      color: #fff;
+    }
+  }
+  @media (max-width: 999px) {
+    .four {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+    .words {
+      grid-column: 1 / -1;
+      padding-bottom: 0;
+    }
+    .two .words {
+      grid-column: span 1;
+    }
+    .bare .words {
+      margin-top: 20px;
+      padding-inline: 0;
+    }
+    .words a {
+      margin-top: 14px;
+    }
+  }
+  @media (max-width: 759px) {
+    .four {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .two .words {
+      grid-column: auto;
+    }
+    .work :global(.films) {
+      display: flex;
+      grid-column: auto;
+      overflow-x: auto;
+      margin-inline: calc(var(--edge) * -1);
+      padding-inline: var(--edge);
+      scroll-snap-type: x mandatory;
+      scroll-padding-inline: var(--edge);
+      scrollbar-width: none;
+    }
+    .work :global(.films > li) {
+      flex: 0 0 62vw;
+      max-width: 280px;
+      scroll-snap-align: start;
+    }
+  }
+</style>

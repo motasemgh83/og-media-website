@@ -1,0 +1,19 @@
+---
+import { buttonVariants } from "@/components/ui/button"
+import { ui } from "@/data/ui"
+import Base from "@/layouts/Base.astro"
+const n = ui.ar.notFound
+const e = ui.en.notFound
+---
+
+<Base lang="ar" path="" title={`${n.title} | {BRAND}`} description={n.text} noindex>
+  <section class="wrap grid min-h-[68svh] content-center gap-3">
+    <h1 class="h1">{n.title}</h1>
+    <p class="lead">{n.text}</p>
+    <p class="lead" lang="en" dir="ltr" style="text-align: right">{e.title}</p>
+    <div class="mt-5 flex flex-wrap gap-3">
+      <a class={buttonVariants({ variant: "book", size: "hero" })} href="/">{n.home}</a>
+      <a class={buttonVariants({ variant: "line", size: "hero" })} href="/en/" lang="en">{e.home}</a>
+    </div>
+  </section>
+</Base>

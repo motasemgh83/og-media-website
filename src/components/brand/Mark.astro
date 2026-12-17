@@ -1,0 +1,13 @@
+---
+/** The OG mark, exact artwork. */
+import { LOGO_PATHS } from "@/lib/logo-data"
+interface Props {
+  class?: string
+  title?: string
+}
+const { class: cls, title } = Astro.props
+---
+
+<svg class={cls} viewBox="277 1047 3468 1923" fill="currentColor" role={title ? "img" : undefined} aria-label={title} aria-hidden={title ? undefined : "true"}>
+  {Object.values(LOGO_PATHS).map((d) => <path d={d} />)}
+</svg>

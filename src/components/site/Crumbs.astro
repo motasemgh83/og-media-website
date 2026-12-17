@@ -1,0 +1,36 @@
+---
+interface Props {
+  items: { name: string; path: string }[]
+}
+const { items } = Astro.props
+const last = items.length - 1
+---
+
+<nav aria-label="breadcrumb">
+  <ol>
+    {items.map((c, i) => <li>{i === last ? <span aria-current="page">{c.name}</span> : <a href={c.path}>{c.name}</a>}</li>)}
+  </ol>
+</nav>
+
+<style>
+  ol {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 10px;
+    font-size: var(--t5);
+    color: var(--muted-foreground);
+  }
+  li + li::before {
+    content: "/";
+    margin-inline-end: 10px;
+    color: var(--input);
+  }
+  a,
+  span {
+    display: inline-block;
+    padding-block: 6px;
+  }
+  a:hover {
+    color: var(--foreground);
+  }
+</style>

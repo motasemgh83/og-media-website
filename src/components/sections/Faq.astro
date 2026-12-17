@@ -1,0 +1,81 @@
+---
+import type { Lang, QA } from "@/data/types"
+import { ui } from "@/data/ui"
+
+const { lang, items } = Astro.props as { lang: Lang; items: QA[] }
+---
+
+<section class="section">
+  <div class="wrap half">
+    <h2 class="h2">{ui[lang].faq.title}</h2>
+    <div>
+      {
+        items.map((f) => (
+          <details name="faq">
+            <summary>
+              <h3 class="h3">{f.q[lang]}</h3>
+              <i aria-hidden="true" />
+            </summary>
+            <p>{f.a[lang]}</p>
+          </details>
+        ))
+      }
+    </div>
+  </div>
+</section>
+
+<style>
+  .wrap > div {
+    border-top: 1px solid var(--border);
+  }
+  details {
+    interpolate-size: allow-keywords;
+    border-bottom: 1px solid var(--border);
+  }
+  summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+    padding-block: 18px;
+    list-style: none;
+  }
+  summary::-webkit-details-marker {
+    display: none;
+  }
+  i {
+    position: relative;
+    flex: none;
+    width: 18px;
+    height: 18px;
+  }
+  i::before,
+  i::after {
+    content: "";
+    position: absolute;
+    inset: 8px 0 auto;
+    height: 1.5px;
+    background: var(--primary);
+    transition: rotate 400ms var(--ease);
+  }
+  i::after {
+    rotate: 90deg;
+  }
+  [open] i::after {
+    rotate: 0deg;
+  }
+  details::details-content {
+    overflow: hidden;
+    height: 0;
+    transition:
+      height 420ms var(--ease),
+      content-visibility 420ms allow-discrete;
+  }
+  details[open]::details-content {
+    height: auto;
+  }
+  p {
+    padding-bottom: 24px;
+    color: var(--muted-foreground);
+  }
+</style>

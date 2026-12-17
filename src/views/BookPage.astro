@@ -1,0 +1,25 @@
+---
+import Book from "@/components/sections/Book.astro"
+import Faq from "@/components/sections/Faq.astro"
+import { bookFaq } from "@/data/faq"
+import { seo } from "@/data/seo"
+import type { Lang } from "@/data/types"
+import { ui } from "@/data/ui"
+import Base from "@/layouts/Base.astro"
+import { href } from "@/lib/routes"
+import { crumbs, faqSchema } from "@/lib/schema"
+
+const { lang } = Astro.props as { lang: Lang }
+const path = "book/"
+const meta = seo[path][lang]
+const u = ui[lang]
+const trail = [
+  { name: u.nav.home, path: href(lang) },
+  { name: u.nav.book, path: href(lang, path) },
+]
+---
+
+<Base {lang} {path} title={meta.title} description={meta.description} schema={[crumbs(trail), faqSchema(bookFaq, lang)]}>
+  <Book {lang} h1={lang === "ar" ? "احجز موعدًا نتحدّث فيه عن مشروعك" : "Book a call about your business"} />
+  <Faq {lang} items={bookFaq} />
+</Base>

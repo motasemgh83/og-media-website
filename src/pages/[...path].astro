@@ -1,0 +1,42 @@
+---
+/** Every page of the site, in both languages, from one list. */
+import { films } from "@/data/films"
+import { LANGS, SECTOR_IDS, SERVICE_IDS } from "@/data/types"
+import BookPage from "@/views/BookPage.astro"
+import FilmPage from "@/views/FilmPage.astro"
+import Home from "@/views/Home.astro"
+import IdeasPage from "@/views/IdeasPage.astro"
+import SectorPage from "@/views/SectorPage.astro"
+import ServicePage from "@/views/ServicePage.astro"
+import ServicesPage from "@/views/ServicesPage.astro"
+import WorkPage from "@/views/WorkPage.astro"
+
+export function getStaticPaths() {
+  const list: { path: string; view: string; id?: string }[] = [
+    { path: "", view: "home" },
+    { path: "services", view: "services" },
+    ...SERVICE_IDS.map((id) => ({ path: `services/${id}`, view: "service", id })),
+    ...SECTOR_IDS.map((id) => ({ path: `for/${id}`, view: "sector", id })),
+    { path: "work", view: "work" },
+    ...films.map((f) => ({ path: `work/${f.slug}`, view: "film", id: f.slug })),
+    { path: "ideas", view: "ideas" },
+    { path: "book", view: "book" },
+  ]
+  return LANGS.flatMap((lang) =>
+    list.map((r) => ({
+      params: { path: [lang === "en" && "en", r.path].filter(Boolean).join("/") || undefined },
+      props: { lang, view: r.view, id: r.id },
+    }))
+  )
+}
+const { lang, view, id } = Astro.props as { lang: (typeof LANGS)[number]; view: string; id: never }
+---
+
+{view === "home" && <Home {lang} />}
+{view === "services" && <ServicesPage {lang} />}
+{view === "service" && <ServicePage {lang} {id} />}
+{view === "sector" && <SectorPage {lang} {id} />}
+{view === "work" && <WorkPage {lang} />}
+{view === "film" && <FilmPage {lang} slug={id} />}
+{view === "ideas" && <IdeasPage {lang} />}
+{view === "book" && <BookPage {lang} />}

@@ -1,0 +1,177 @@
+---
+import Photo from "@/components/brand/Photo.astro"
+import Book from "@/components/sections/Book.astro"
+import Faq from "@/components/sections/Faq.astro"
+import Top from "@/components/sections/Top.astro"
+import { ideasFaq } from "@/data/faq"
+import { ideas, SHOT_TIMES } from "@/data/ideas"
+import { sectors } from "@/data/sectors"
+import { seo } from "@/data/seo"
+import type { Lang } from "@/data/types"
+import { ui } from "@/data/ui"
+import Base from "@/layouts/Base.astro"
+import { href } from "@/lib/routes"
+import { crumbs as crumbSchema, faqSchema } from "@/lib/schema"
+
+const { lang } = Astro.props as { lang: Lang }
+const path = "ideas/"
+const meta = seo[path][lang]
+const u = ui[lang]
+const crumbs = [
+  { name: u.nav.home, path: href(lang) },
+  { name: u.nav.ideas, path: href(lang, path) },
+]
+const total = sectors.reduce((n, s) => n + ideas[s.id].length, 0)
+const ar = lang === "ar"
+---
+
+<Base {lang} {path} title={meta.title} description={meta.description} schema={[crumbSchema(crumbs), faqSchema(ideasFaq, lang)]}>
+  <Top
+    {crumbs}
+    kicker={ar ? `${total} فكرة ريلز ومحتوى لمشروعك` : `${total} reel ideas for your business`}
+    title={ar ? "لا تعرف ماذا تنشر اليوم؟" : "Not sure what to post today?"}
+    lead={ar ? "خذ فكرة جاهزة وصوّرها بهاتفك اليوم، أو اتركها لنا." : "Take a ready idea and film it on your phone today, or leave it to us."}
+  />
+  <div class="wrap">
+    <nav aria-label={ar ? "أفكار حسب نوع العمل" : "Ideas by business"}>{sectors.map((s) => <a href={`#${s.id}`}>{s.short[lang]}</a>)}</nav>
+    {
+      sectors.map((s) => (
+        <section id={s.id} class="half" aria-labelledby={`t-${s.id}`}>
+          <div class="frame">
+            <Photo name={s.id} alt="" sizes="(max-width: 759px) 100vw, 60vw" />
+          </div>
+          <div class="text">
+            <h2 class="h2" id={`t-${s.id}`}>
+              {s.short[lang]}
+            </h2>
+            {ideas[s.id].map((i, k) => (
+              <details name={s.id} open={k === 0}>
+                <summary>
+                  <h3 class="h3">{i.title[lang]}</h3>
+                  <i aria-hidden="true" />
+                </summary>
+                <dl>
+                  {i.shots.map((shot, n) => (
+                    <div>
+                      <dt>{SHOT_TIMES[n][lang]}</dt>
+                      <dd>{shot[lang]}</dd>
+                    </div>
+                  ))}
+                  <div>
+                    <dt>{u.ideas.why}</dt>
+                    <dd>{i.why[lang]}</dd>
+                  </div>
+                </dl>
+                <a class="link" href="#book" data-idea={i.title[lang]} data-sector={s.id}>
+                  {u.ideas.make}
+                </a>
+              </details>
+            ))}
+          </div>
+        </section>
+      ))
+    }
+  </div>
+  <Book {lang} />
+  <Faq {lang} items={ideasFaq} />
+</Base>
+
+<style>
+  nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  nav a {
+    padding: 8px 20px;
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    transition: border-color 200ms;
+  }
+  nav a:hover {
+    border-color: var(--foreground);
+  }
+  section[id] {
+    margin-top: clamp(56px, 6vw, 88px);
+  }
+  h2 {
+    padding-bottom: 14px;
+    border-bottom: 1px solid var(--border);
+  }
+  details {
+    interpolate-size: allow-keywords;
+    border-bottom: 1px solid var(--border);
+  }
+  summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+    padding-block: 15px;
+    list-style: none;
+  }
+  summary::-webkit-details-marker {
+    display: none;
+  }
+  i {
+    position: relative;
+    flex: none;
+    width: 18px;
+    height: 18px;
+  }
+  i::before,
+  i::after {
+    content: "";
+    position: absolute;
+    inset: 8px 0 auto;
+    height: 1.5px;
+    background: var(--primary);
+    transition: rotate 400ms var(--ease);
+  }
+  i::after {
+    rotate: 90deg;
+  }
+  [open] i::after {
+    rotate: 0deg;
+  }
+  details::details-content {
+    overflow: hidden;
+    height: 0;
+    transition:
+      height 420ms var(--ease),
+      content-visibility 420ms allow-discrete;
+  }
+  details[open]::details-content {
+    height: auto;
+  }
+  dl {
+    display: grid;
+    gap: 10px;
+  }
+  dl div {
+    display: grid;
+    grid-template-columns: clamp(88px, 8vw, 112px) minmax(0, 1fr);
+    gap: 0 14px;
+  }
+  dt {
+    color: var(--primary);
+  }
+  dd {
+    color: var(--muted-foreground);
+  }
+  details > .link {
+    display: inline-block;
+    margin-block: 12px 22px;
+  }
+  html[lang="en"] dl div {
+    grid-template-columns: 122px minmax(0, 1fr);
+  }
+</style>
+
+<script>
+  import { setChoice } from "@/lib/choice"
+  import type { SectorId } from "@/data/types"
+  document.querySelectorAll<HTMLElement>("[data-idea]").forEach((a) =>
+    a.addEventListener("click", () => setChoice({ sector: a.dataset.sector as SectorId, service: "video-production", liked: { kind: "idea", title: a.dataset.idea! } }))
+  )
+</script>

@@ -1,0 +1,32 @@
+---
+import About from "@/components/sections/About.astro"
+import Book from "@/components/sections/Book.astro"
+import Faq from "@/components/sections/Faq.astro"
+import Hero from "@/components/sections/Hero.astro"
+import Others from "@/components/sections/Others.astro"
+import Services from "@/components/sections/Services.astro"
+import Steps from "@/components/sections/Steps.astro"
+import Work from "@/components/sections/Work.astro"
+import { homeFaq } from "@/data/faq"
+import { sectors } from "@/data/sectors"
+import { seo } from "@/data/seo"
+import type { Lang } from "@/data/types"
+import { ui } from "@/data/ui"
+import Base from "@/layouts/Base.astro"
+import { href } from "@/lib/routes"
+import { faqSchema } from "@/lib/schema"
+
+const { lang } = Astro.props as { lang: Lang }
+const s = seo[""][lang]
+---
+
+<Base {lang} path="" title={s.title} description={s.description} schema={[faqSchema(homeFaq, lang)]}>
+  <Hero {lang} />
+  <Others all title={ui[lang].hero.pick} lead={ui[lang].hero.pickLead} shape="sector" links={sectors.map((s) => ({ id: s.id, name: s.short[lang], url: href(lang, `for/${s.id}/`) }))} />
+  <About {lang} />
+  <Work {lang} />
+  <Services {lang} />
+  <Steps {lang} />
+  <Book {lang} />
+  <Faq {lang} items={homeFaq} />
+</Base>

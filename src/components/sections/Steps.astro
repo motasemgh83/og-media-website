@@ -1,0 +1,58 @@
+---
+import Photo from "@/components/brand/Photo.astro"
+import type { Lang } from "@/data/types"
+import { ui } from "@/data/ui"
+
+const { lang } = Astro.props as { lang: Lang }
+const s = ui[lang].steps
+---
+
+<section class="section">
+  <div class="wrap half">
+    <div class="frame"><Photo name="studio" alt="" shape="wide" sizes="(max-width: 759px) 170vw, 100vw" /></div>
+    <div class="text">
+      <h2 class="h2">{s.title}</h2>
+      <ol class="rows">
+        {
+          s.list.map((x, i) => (
+            <li>
+              <span>{i + 1}</span>
+              <h3 class="h3">{x.name}</h3>
+              <p>{x.text}</p>
+            </li>
+          ))
+        }
+      </ol>
+    </div>
+  </div>
+</section>
+
+<style>
+  .frame :global(img) {
+    object-position: 68% 50%;
+  }
+  ol {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    margin-top: 20px;
+    border-bottom: 1px solid var(--border);
+  }
+  li {
+    display: grid;
+    flex: 1;
+    grid-template-columns: 44px minmax(0, 1fr);
+    align-content: center;
+    padding-block: 18px;
+  }
+  span {
+    font-size: var(--t3);
+    line-height: 1.5;
+    color: var(--primary);
+  }
+  p {
+    grid-column: 2;
+    margin-top: 2px;
+    color: var(--muted-foreground);
+  }
+</style>

@@ -1,0 +1,242 @@
+---
+import Mark from "@/components/brand/Mark.astro"
+import { buttonVariants } from "@/components/ui/button"
+import { site } from "@/config/site"
+import type { Lang } from "@/data/types"
+import { ui } from "@/data/ui"
+import { href, other } from "@/lib/routes"
+
+interface Props {
+  lang: Lang
+  path: string
+  /** Where the booking button goes. On most pages the booking is further down the same page. */
+  book?: string
+}
+const { lang, path, book = "#book" } = Astro.props
+const u = ui[lang]
+const to = other(lang)
+const links = [
+  { name: u.nav.work, at: "work/" },
+  { name: u.nav.services, at: "services/" },
+  { name: u.nav.ideas, at: "ideas/" },
+]
+---
+
+<header class="head" data-head>
+  <div class="wrap row">
+    <a class="logo" href={href(lang)} aria-label={`${site.name}, ${u.nav.home}`}><Mark /></a>
+    <nav class="wide" aria-label={u.nav.label}>
+      {links.map((l) => <a href={href(lang, l.at)} aria-current={path.startsWith(l.at) ? "page" : undefined}>{l.name}</a>)}
+    </nav>
+    <div class="end">
+      <a class="lang wide" href={href(to, path)} hreflang={to} lang={to}>{u.langSwitch}</a>
+      <a class="near" href={href(lang, "work/")} aria-current={path.startsWith("work/") ? "page" : undefined}>{u.nav.work}</a>
+      <a class={buttonVariants({ variant: "book", size: "small" })} href={book}>{u.nav.book}</a>
+      <button type="button" class="open" data-open aria-haspopup="dialog" aria-label={u.nav.menu}><i></i><i></i></button>
+    </div>
+  </div>
+</header>
+
+<dialog class="menu" data-menu aria-label={u.nav.menu}>
+  <div class="wrap row">
+    <a class="logo" href={href(lang)} aria-label={`${site.name}, ${u.nav.home}`}><Mark /></a>
+    <button type="button" class="shut" data-shut aria-label={u.nav.close}><i></i><i></i></button>
+  </div>
+  <nav class="wrap" aria-label={u.nav.label}>
+    {links.map((l) => <a href={href(lang, l.at)} aria-current={path.startsWith(l.at) ? "page" : undefined}>{l.name}</a>)}
+    <a href={book}>{u.nav.book}</a>
+  </nav>
+  <div class="wrap foot"><a class="link" href={href(to, path)} hreflang={to} lang={to}>{u.langSwitch}</a></div>
+</dialog>
+
+<style>
+  .head {
+    position: sticky;
+    z-index: 40;
+    top: 0;
+    background: rgb(255 255 255 / 0.94);
+    backdrop-filter: blur(14px);
+    transition: translate 420ms var(--ease);
+  }
+  .head[data-away] {
+    translate: 0 -101%;
+  }
+  .head:focus-within {
+    translate: none;
+  }
+  .row {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    height: 80px;
+  }
+  .logo {
+    justify-self: start;
+    display: block;
+    width: 64px;
+    padding-block: 8px;
+    color: var(--primary);
+  }
+  .logo :global(svg) {
+    display: block;
+    width: 100%;
+  }
+  nav.wide {
+    display: flex;
+    gap: clamp(20px, 2.6vw, 44px);
+  }
+  .wide a,
+  a.wide {
+    position: relative;
+    padding: 10px 2px;
+    color: var(--muted-foreground);
+    transition: color 200ms;
+  }
+  .wide a:hover,
+  a.wide:hover,
+  .wide a[aria-current] {
+    color: var(--foreground);
+  }
+  .end {
+    justify-self: end;
+    display: flex;
+    align-items: center;
+    gap: clamp(8px, 1.6vw, 26px);
+  }
+  /* On a phone the work stays in sight, outside the menu. */
+  .near {
+    display: none;
+    padding: 10px 6px;
+    white-space: nowrap;
+  }
+  .near[aria-current] {
+    color: var(--primary);
+  }
+  .open,
+  .shut {
+    display: none;
+    position: relative;
+    width: 44px;
+    height: 44px;
+    margin-inline-end: -10px;
+  }
+  i {
+    position: absolute;
+    inset-inline: 10px;
+    top: 18px;
+    height: 1.5px;
+    background: currentColor;
+  }
+  i + i {
+    top: 26px;
+  }
+  .shut i {
+    top: 21px;
+    rotate: 45deg;
+  }
+  .shut i + i {
+    rotate: -45deg;
+  }
+  .menu {
+    width: 100%;
+    max-width: none;
+    height: 100%;
+    max-height: none;
+    margin: 0;
+    background: var(--background);
+    color: var(--foreground);
+  }
+  .menu[open] {
+    display: flex;
+    flex-direction: column;
+  }
+  .menu .row {
+    grid-template-columns: 1fr auto;
+  }
+  .menu nav {
+    margin-top: 6vh;
+  }
+  .menu nav a {
+    display: block;
+    padding-block: 16px;
+    border-bottom: 1px solid var(--border);
+    font-size: var(--t2);
+    line-height: 1.5;
+  }
+  .menu nav a[aria-current] {
+    color: var(--primary);
+  }
+  .foot {
+    margin-top: auto;
+    padding-block: 32px;
+  }
+  @media (max-width: 819px) {
+    .wide {
+      display: none !important;
+    }
+    .near,
+    .open,
+    .shut {
+      display: block;
+    }
+    .row {
+      grid-template-columns: 1fr auto;
+      height: 68px;
+    }
+    .logo {
+      width: 56px;
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .menu[open] {
+      animation: in 200ms ease-out;
+    }
+    @keyframes in {
+      from {
+        opacity: 0;
+      }
+    }
+  }
+</style>
+
+<script>
+  import { leaveLayer, openLayer } from "@/lib/layer"
+
+  const head = document.querySelector<HTMLElement>("[data-head]")!
+  const menu = document.querySelector<HTMLDialogElement>("[data-menu]")!
+  let shut: ReturnType<typeof openLayer> | undefined
+  document.querySelector("[data-open]")!.addEventListener("click", () => {
+    menu.showModal()
+    shut = openLayer(() => menu.close())
+  })
+  menu.addEventListener("close", () => shut?.())
+  // Back can bring this page from memory exactly as it was left. The menu must not be open in it.
+  addEventListener("pagehide", () => {
+    shut = undefined
+    menu.close()
+  })
+  menu.querySelector("[data-shut]")!.addEventListener("click", () => menu.close())
+  menu.querySelectorAll("a").forEach((a) =>
+    a.addEventListener("click", (e) => {
+      const target = a.hash && a.pathname === location.pathname ? document.querySelector(a.hash) : null
+      if (!target) return leaveLayer(e, a.href)
+      e.preventDefault()
+      shut?.(() => setTimeout(() => target.scrollIntoView(), 60))
+      menu.close()
+    })
+  )
+  matchMedia("(min-width: 820px)").addEventListener("change", (e) => e.matches && menu.close())
+
+  // Out of the way while reading down, back the moment you scroll up.
+  let last = scrollY
+  addEventListener(
+    "scroll",
+    () => {
+      const y = scrollY
+      if (Math.abs(y - last) < 6) return
+      head.toggleAttribute("data-away", y > last && y > 220)
+      last = y
+    },
+    { passive: true }
+  )
+</script>

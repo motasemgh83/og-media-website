@@ -1,0 +1,80 @@
+---
+/** One ready idea for this kind of business: something to take away, and an easy way to start. */
+import { buttonVariants } from "@/components/ui/button"
+import { ideas, SHOT_TIMES } from "@/data/ideas"
+import { sectorById } from "@/data/sectors"
+import type { Lang, SectorId } from "@/data/types"
+import { fill, ui } from "@/data/ui"
+import { href } from "@/lib/routes"
+
+const { lang, sector } = Astro.props as { lang: Lang; sector: SectorId }
+const u = ui[lang].ideas
+const idea = ideas[sector][0]
+---
+
+<section class="section">
+  <div class="wrap">
+    <div class="card">
+      <p class="kicker">{fill(u.free, { x: sectorById(sector).yours[lang] })}</p>
+      <h2 class="h2">{idea.title[lang]}</h2>
+      <ol>
+        {
+          idea.shots.map((s, i) => (
+            <li>
+              <span>{SHOT_TIMES[i][lang]}</span>
+              <p>{s[lang]}</p>
+            </li>
+          ))
+        }
+      </ol>
+      <div class="go">
+        <a class={buttonVariants({ variant: "book", size: "hero" })} href="#book" data-idea={idea.title[lang]}>{u.make}</a>
+        <a class="link" href={`${href(lang, "ideas/")}#${sector}`}>{u.all}</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .card {
+    padding: clamp(26px, 4.4vw, 64px) clamp(22px, 4.4vw, 64px);
+    border-radius: var(--round);
+    background: var(--muted);
+  }
+  ol {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 18px var(--col);
+    margin-top: 24px;
+  }
+  li {
+    padding-top: 16px;
+    border-top: 1px solid var(--input);
+  }
+  li span {
+    font-size: var(--t5);
+    color: var(--primary);
+  }
+  li p {
+    margin-top: 2px;
+  }
+  .go {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 14px 28px;
+    margin-top: 32px;
+  }
+  @media (max-width: 759px) {
+    ol {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+</style>
+
+<script>
+  import { setChoice } from "@/lib/choice"
+  document.querySelectorAll<HTMLElement>("[data-idea]").forEach((a) =>
+    a.addEventListener("click", () => setChoice({ service: "video-production", liked: { kind: "idea", title: a.dataset.idea! } }))
+  )
+</script>

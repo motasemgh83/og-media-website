@@ -1,0 +1,78 @@
+---
+import Book from "@/components/sections/Book.astro"
+import Top from "@/components/sections/Top.astro"
+import Work from "@/components/sections/Work.astro"
+import Photo from "@/components/brand/Photo.astro"
+import { site } from "@/config/site"
+import { placeholders } from "@/data/films"
+import { seo } from "@/data/seo"
+import type { Lang } from "@/data/types"
+import { ui } from "@/data/ui"
+import Base from "@/layouts/Base.astro"
+import { href } from "@/lib/routes"
+import { crumbs as crumbSchema } from "@/lib/schema"
+
+const { lang } = Astro.props as { lang: Lang }
+const path = "work/"
+const meta = seo[path][lang]
+const u = ui[lang]
+const crumbs = [
+  { name: u.nav.home, path: href(lang) },
+  { name: u.nav.work, path: href(lang, path) },
+]
+---
+
+<Base {lang} {path} title={meta.title} description={meta.description} schema={[crumbSchema(crumbs)]}>
+  <Top {crumbs} kicker={lang === "ar" ? "أفلام قصيرة وإعلانات في الأردن" : "Short films and ads in Jordan"} title={lang === "ar" ? "شاهد أعمالنا قبل أن تتواصل معنا" : "See the work before you talk to us"} lead={u.work.lead} />
+  <Work {lang} bare />
+
+  {
+    !site.live && (
+      <section class="section">
+        <div class="wrap">
+          <h2 class="h2">{u.work.samples}</h2>
+          <p class="lead">{u.work.samplesText}</p>
+          <ul>
+            {placeholders.map((p) => (
+              <li>
+                <span class="frame">
+                  <Photo name={p.img} alt="" shape="sample" sizes="(max-width: 999px) 46vw, 34vw" />
+                </span>
+                <span class="name">
+                  {p.kind[lang]} <small>{u.temp}</small>
+                </span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+    )
+  }
+  <Book {lang} />
+</Base>
+
+<style>
+  ul {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: clamp(24px, 2.6vw, 40px) var(--col);
+    margin-top: 24px;
+  }
+  .name {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0 12px;
+    margin-top: 10px;
+  }
+  small {
+    font-size: var(--t5);
+    color: var(--muted-foreground);
+  }
+  @media (max-width: 999px) {
+    ul {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+</style>

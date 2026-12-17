@@ -1,0 +1,72 @@
+---
+/** Top of an inner page: the words in one half, a square picture in the other. Without a picture, the second half holds the line. */
+import Photo from "@/components/brand/Photo.astro"
+import Crumbs from "@/components/site/Crumbs.astro"
+import { buttonVariants } from "@/components/ui/button"
+interface Props {
+  crumbs: { name: string; path: string }[]
+  kicker?: string
+  title: string
+  lead?: string
+  /** The booking button under the words. */
+  book?: string
+  photo?: { name: string; alt: string; shape: "sector" | "service" }
+}
+const { crumbs, kicker, title, lead, book, photo } = Astro.props
+---
+
+<section class="top">
+  <div class:list={["wrap", "half", { plain: !photo }]}>
+    <div class="text">
+      <Crumbs items={crumbs} />
+      <div class="words">
+        <h1>
+          {kicker && <span class="kicker">{kicker}</span>}{" "}
+          <span class="h1">{title}</span>
+        </h1>
+        {photo && lead && <p class="lead">{lead}</p>}
+        {book && <a class={buttonVariants({ variant: "book", size: "hero" })} href="#book">{book}</a>}
+      </div>
+    </div>
+    {photo ? <div class="frame"><Photo {...photo} sizes="(max-width: 759px) 100vw, 60vw" eager /></div> : <p class="lead">{lead}</p>}
+  </div>
+</section>
+
+<style>
+  .top {
+    padding-top: clamp(8px, 1.4vw, 24px);
+  }
+  .words {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+    padding-block: 16px 8px;
+  }
+  .lead {
+    margin-top: 14px;
+  }
+  .words a {
+    margin-top: 28px;
+  }
+  .plain {
+    align-items: end;
+    padding-bottom: clamp(28px, 3.4vw, 48px);
+  }
+  .plain .words {
+    padding-bottom: 0;
+  }
+  .plain > .lead {
+    margin: 0 0 10px;
+    font-size: var(--t3);
+  }
+  @media (max-width: 759px) {
+    .half {
+      gap: 24px;
+    }
+    .plain {
+      gap: 8px;
+    }
+  }
+</style>

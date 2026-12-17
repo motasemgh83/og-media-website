@@ -1,0 +1,125 @@
+---
+import Mark from "@/components/brand/Mark.astro"
+import { site } from "@/config/site"
+import { sectors } from "@/data/sectors"
+import { services } from "@/data/services"
+import type { Lang } from "@/data/types"
+import { ui } from "@/data/ui"
+import { href, other } from "@/lib/routes"
+
+const { lang, path } = Astro.props as { lang: Lang; path: string }
+const u = ui[lang]
+const to = other(lang)
+const a = site.address
+const place = [a.street, a.area, a.city[lang], a.country[lang]].filter(Boolean).join(lang === "ar" ? "، " : ", ")
+const social = Object.entries(site.social).filter(([, url]) => url)
+const label = { instagram: "Instagram", tiktok: "TikTok", facebook: "Facebook", youtube: "YouTube", linkedin: "LinkedIn" } as Record<string, string>
+---
+
+<footer>
+  <div class="wrap">
+    <div class="top">
+      <div class="sign">
+        <Mark class="mark" />
+        <p class="h3">{u.footer.line}</p>
+      </div>
+      <nav aria-label={u.footer.services}>
+        <h2>{u.footer.services}</h2>
+        <ul>{services.map((s) => <li><a href={href(lang, `services/${s.id}/`)}>{(s.link ?? s.name)[lang]}</a></li>)}</ul>
+      </nav>
+      <nav aria-label={u.footer.sectors}>
+        <h2>{u.footer.sectors}</h2>
+        <ul>{sectors.map((s) => <li><a href={href(lang, `for/${s.id}/`)}>{s.link[lang]}</a></li>)}</ul>
+      </nav>
+      <nav aria-label={u.footer.pages}>
+        <h2>{u.footer.pages}</h2>
+        <ul>
+          <li><a href={href(lang, "work/")}>{u.nav.work}</a></li>
+          <li><a href={href(lang, "services/")}>{u.nav.services}</a></li>
+          <li><a href={href(lang, "ideas/")}>{u.nav.ideas}</a></li>
+          <li><a href={href(lang, "book/")}>{u.nav.book}</a></li>
+          <li><a href={href(to, path)} hreflang={to} lang={to}>{u.langSwitch}</a></li>
+        </ul>
+      </nav>
+      <div>
+        <h2>{u.footer.contact}</h2>
+        <ul>
+          <li>{a.map ? <a href={a.map} target="_blank" rel="noopener">{place}</a> : <span>{place}</span>}</li>
+          {site.phone && <li><a href={`tel:${site.phone}`}><bdi dir="ltr">{site.phone}</bdi></a></li>}
+          {site.email && <li><a href={`mailto:${site.email}`}>{site.email}</a></li>}
+          {social.map(([k, url]) => <li><a href={url} target="_blank" rel="noopener">{label[k]}</a></li>)}
+        </ul>
+      </div>
+    </div>
+    <p class="small end">
+      <span>© {new Date().getFullYear()} {site.legalName}. {u.footer.rights}</span>
+      <span>{[!site.live && `${u.draft}.`, site.stockPhotos && u.footer.photos].filter(Boolean).join(" ")}</span>
+    </p>
+  </div>
+</footer>
+
+<style>
+  footer {
+    margin-top: var(--gap);
+    padding-top: clamp(48px, 5vw, 72px);
+    background: var(--muted);
+  }
+  .top {
+    display: grid;
+    grid-template-columns: 1.5fr 1.5fr 1fr 1fr 1fr;
+    gap: 40px var(--col);
+  }
+  .sign :global(.mark) {
+    width: 112px;
+    color: var(--primary);
+  }
+  .sign p {
+    margin-top: 14px;
+  }
+  h2 {
+    font-size: var(--t5);
+    font-weight: 400;
+    letter-spacing: 0 !important;
+    line-height: 1.8 !important;
+    color: var(--muted-foreground);
+  }
+  ul {
+    margin-top: 8px;
+  }
+  li > * {
+    display: inline-block;
+    padding-block: 5px;
+    line-height: 1.6;
+  }
+  a {
+    transition: color 200ms;
+  }
+  a:hover {
+    color: var(--primary);
+  }
+  .end {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 4px 32px;
+    margin-top: clamp(40px, 4.4vw, 64px);
+    padding-block: 22px;
+    border-top: 1px solid var(--border);
+  }
+  @media (max-width: 1099px) {
+    .top {
+      grid-template-columns: 1.5fr 1fr 1fr 1fr;
+    }
+    .sign {
+      grid-column: 1 / -1;
+    }
+  }
+  @media (max-width: 759px) {
+    .top {
+      grid-template-columns: 1fr 1fr;
+    }
+    li > * {
+      padding-block: 8px;
+    }
+  }
+</style>

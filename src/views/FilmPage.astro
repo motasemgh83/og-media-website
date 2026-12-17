@@ -1,0 +1,160 @@
+---
+import Book from "@/components/sections/Book.astro"
+import Work from "@/components/sections/Work.astro"
+import Crumbs from "@/components/site/Crumbs.astro"
+import { buttonVariants } from "@/components/ui/button"
+import { filmBySlug } from "@/data/films"
+import type { Lang } from "@/data/types"
+import { fill, ui } from "@/data/ui"
+import Base from "@/layouts/Base.astro"
+import { href } from "@/lib/routes"
+import { crumbs as crumbSchema, videoSchema } from "@/lib/schema"
+
+const { lang, slug } = Astro.props as { lang: Lang; slug: string }
+const f = filmBySlug(slug)
+const path = `work/${slug}/`
+const u = ui[lang]
+const crumbs = [
+  { name: u.nav.home, path: href(lang) },
+  { name: u.nav.work, path: href(lang, "work/") },
+  { name: f.title[lang], path: href(lang, path) },
+]
+const title = lang === "ar" ? `${f.title.ar}: فيلم موشن جرافيك | {BRAND}` : `${f.title.en}: motion film | {BRAND}`
+const description = lang === "ar" ? `${f.line.ar} فيلم موشن جرافيك مدّته ${f.seconds} ثانية: الفكرة والرسم والحركة والصوت. شاهد كيف صُنع واحجز فيلمًا مثله لمشروعك.` : `${f.line.en} A ${f.seconds}-second motion graphics film made in Jordan. See the idea and book one like it.`
+---
+
+<Base {lang} {path} {title} {description} schema={[crumbSchema(crumbs), videoSchema(f, lang)]} image={`/og/${lang}-${slug}.jpg`}>
+  <article data-liked={f.title[lang]}>
+    <div class="wrap half">
+      <div class="text">
+        <Crumbs items={crumbs} />
+        <div class="words">
+          <h1 class="h1">{f.title[lang]}</h1>
+          <p class="lead">{f.line[lang]}</p>
+          <h2 class="h3">{u.work.idea}</h2>
+          <p class="muted">{f.idea[lang]}</p>
+          <a class={buttonVariants({ variant: "book", size: "hero" })} href="#book" data-like>{u.work.like}</a>
+          <details>
+            <summary><span class="link">{u.work.described}</span></summary>
+            <p class="muted" id="words">{f.described[lang]}</p>
+          </details>
+        </div>
+      </div>
+      <div class="frame">
+        <video id="film" src={`/films/${slug}.mp4`} poster={`/films/${slug}.webp`} controls playsinline preload="metadata" width="720" height="1280" aria-describedby="words"></video>
+        <p class="small">{fill(u.work.seconds, { n: f.seconds })}</p>
+      </div>
+    </div>
+  </article>
+  <section class="section">
+    <div class="wrap half">
+      <div class="frame still">
+        <img src={`/films/${slug}-still-s.webp`} srcset={`/films/${slug}-still-s.webp 720w, /films/${slug}-still.webp 1280w`} sizes="(max-width: 759px) 92vw, 46vw" width="1280" height="1280" alt="" loading="lazy" decoding="async" />
+      </div>
+      <div class="text why">
+        <p class="small">{fill(u.work.at, { n: Math.round(f.still.at), m: f.seconds })}</p>
+        <h2 class="h2">{u.work.why}</h2>
+        <p class="muted">{f.still.why[lang]}</p>
+        <a class="link" href="#film" data-at={f.still.at}>{u.work.see}</a>
+      </div>
+    </div>
+  </section>
+  <Work {lang} except={slug} title={u.work.next} />
+  <Book {lang} service="motion-graphics" />
+</Base>
+
+<style>
+  article {
+    padding-top: clamp(8px, 1.4vw, 24px);
+  }
+  .words {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+    padding-block: 16px 8px;
+  }
+  .lead {
+    margin-top: 8px;
+  }
+  h2.h3 {
+    margin-top: 28px;
+  }
+  .still img {
+    object-position: 50% 15%;
+  }
+  .why {
+    align-items: flex-start;
+  }
+  .why .link {
+    margin-top: 20px;
+  }
+  .muted {
+    margin-top: 4px;
+    color: var(--muted-foreground);
+  }
+  .words > a {
+    margin-top: 28px;
+  }
+  details {
+    margin-top: 18px;
+  }
+  summary {
+    display: inline-block;
+    list-style: none;
+    padding-block: 6px;
+  }
+  summary::-webkit-details-marker {
+    display: none;
+  }
+  /* The film stands in the middle of the same square every picture has. */
+  video {
+    position: absolute;
+    inset-block: 24px;
+    left: 50%;
+    height: calc(100% - 48px);
+    max-height: 720px;
+    width: auto;
+    aspect-ratio: 9 / 16;
+    translate: -50% 0;
+    border-radius: calc(var(--round) * 0.8);
+    background: var(--foreground);
+  }
+  .frame .small {
+    position: absolute;
+    inset-inline-start: 20px;
+    bottom: 14px;
+  }
+  @media (max-width: 999px) {
+    .frame .small {
+      display: none;
+    }
+  }
+  @media (max-width: 759px) {
+    .frame {
+      order: -1;
+    }
+    article .half > .frame::before {
+      padding-top: 130%;
+    }
+  }
+</style>
+
+<script>
+  import { setChoice } from "@/lib/choice"
+  document.querySelector("[data-like]")?.addEventListener("click", () => {
+    const title = document.querySelector<HTMLElement>("[data-liked]")!.dataset.liked!
+    setChoice({ service: "motion-graphics", liked: { kind: "film", title } })
+  })
+
+  // Back up to the film, a moment before the chosen frame.
+  const film = document.querySelector<HTMLVideoElement>("#film")!
+  document.querySelector<HTMLElement>("[data-at]")?.addEventListener("click", (e) => {
+    e.preventDefault()
+    film.currentTime = Math.max(0, Number((e.currentTarget as HTMLElement).dataset.at) - 1.5)
+    void film.play().catch(() => {})
+    film.scrollIntoView({ block: "center" })
+    film.focus({ preventScroll: true })
+  })
+</script>

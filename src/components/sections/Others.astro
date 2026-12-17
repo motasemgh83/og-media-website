@@ -1,0 +1,71 @@
+---
+/** A row of pictures that lead to the services or the businesses. */
+import Photo from "@/components/brand/Photo.astro"
+interface Props {
+  title: string
+  shape: "sector" | "service"
+  links: { id: string; name: string; url: string }[]
+  lead?: string
+  /** Show every picture at once on a phone too, instead of a row to swipe. */
+  all?: boolean
+}
+const { title, shape, links, lead, all } = Astro.props
+---
+
+<section class="section">
+  <div class="wrap">
+    <h2 class="h2">{title}</h2>
+    {lead && <p class="lead">{lead}</p>}
+    <ul class:list={{ all }} style={`--n:${links.length}`}>
+      {
+        links.map((l) => (
+          <li>
+            <a href={l.url}>
+              <span class="frame">
+                <Photo name={l.id} alt="" {shape} sizes={all ? "(max-width: 759px) 36vw, 18vw" : "(max-width: 759px) 46vw, 20vw"} />
+              </span>
+              <span class="name">{l.name}</span>
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</section>
+
+<style>
+  ul {
+    display: grid;
+    grid-template-columns: repeat(var(--n), minmax(0, 1fr));
+    gap: var(--col);
+    margin-top: 24px;
+  }
+  .name {
+    display: block;
+    margin-top: 10px;
+    line-height: 1.5;
+  }
+  @media (max-width: 759px) {
+    .all {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 18px 10px;
+    }
+    .all .name {
+      margin-top: 6px;
+    }
+    ul:not(.all) {
+      display: flex;
+      overflow-x: auto;
+      margin-inline: calc(var(--edge) * -1);
+      padding-inline: var(--edge);
+      scroll-snap-type: x mandatory;
+      scroll-padding-inline: var(--edge);
+      scrollbar-width: none;
+    }
+    ul:not(.all) li {
+      flex: 0 0 40vw;
+      max-width: 220px;
+      scroll-snap-align: start;
+    }
+  }
+</style>

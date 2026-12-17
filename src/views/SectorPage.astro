@@ -1,0 +1,89 @@
+---
+import Book from "@/components/sections/Book.astro"
+import Faq from "@/components/sections/Faq.astro"
+import Idea from "@/components/sections/Idea.astro"
+import Others from "@/components/sections/Others.astro"
+import Top from "@/components/sections/Top.astro"
+import Work from "@/components/sections/Work.astro"
+import { alts } from "@/data/photos"
+import { sectorById, sectors } from "@/data/sectors"
+import { seo } from "@/data/seo"
+import type { Lang, SectorId } from "@/data/types"
+import { fill, ui } from "@/data/ui"
+import Base from "@/layouts/Base.astro"
+import { href } from "@/lib/routes"
+import { crumbs as crumbSchema, faqSchema } from "@/lib/schema"
+
+const { lang, id } = Astro.props as { lang: Lang; id: SectorId }
+const s = sectorById(id)
+const path = `for/${id}/`
+const meta = seo[path][lang]
+const u = ui[lang]
+const crumbs = [
+  { name: u.nav.home, path: href(lang) },
+  { name: s.link[lang], path: href(lang, path) },
+]
+---
+
+<Base {lang} {path} title={meta.title} description={meta.description} schema={[crumbSchema(crumbs), faqSchema(s.faq, lang)]} image={`/og/${lang}-${id}.jpg`}>
+  <Top {crumbs} kicker={meta.keyword} title={s.headline[lang].join(" ")} lead={s.lead[lang]} book={u.nav.book} photo={{ name: id, alt: alts[id][lang], shape: "sector" }} />
+
+  <section class="section">
+    <div class="wrap">
+      <h2 class="h2">{fill(u.sector.picks, { x: s.yours[lang] })}</h2>
+      <p class="about">{s.about[lang]}</p>
+      <ul>
+        {
+          s.picks.map((p) => (
+            <li>
+              <h3 class="h3">{p.title[lang]}</h3>
+              <p>{p.text[lang]}</p>
+              <a class="link" href={href(lang, `services/${p.service}/`)} aria-label={`${u.services.details}: ${p.title[lang]}`}>
+                {u.services.details}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+
+  <Idea {lang} sector={id} />
+  <Work {lang} />
+  <Book {lang} sector={id} />
+  <Faq {lang} items={s.faq} />
+  <Others title={u.sector.more} shape="sector" links={sectors.filter((x) => x.id !== id).map((x) => ({ id: x.id, name: x.chip[lang], url: href(lang, `for/${x.id}/`) }))} />
+</Base>
+
+<style>
+  ul {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--col);
+    margin-top: 24px;
+  }
+  li {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    padding-top: 18px;
+    border-top: 1px solid var(--foreground);
+  }
+  p {
+    flex: 1;
+    margin-block: 4px 12px;
+    color: var(--muted-foreground);
+  }
+  .about {
+    max-width: 44em;
+    margin-block: 10px 32px;
+  }
+  @media (max-width: 759px) {
+    ul {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    li {
+      border-color: var(--border);
+    }
+  }
+</style>
