@@ -228,7 +228,7 @@ export function Booking({ lang, sectors, services, sector, service, level: H = "
             <Input id={nameId} autoComplete="organization" maxLength={80} defaultValue={c.name ?? ""} onChange={(e) => setChoice({ name: e.target.value })} className="mt-2.5 h-14 rounded-2xl bg-transparent px-5 text-(length:--t4) md:text-(length:--t4)" />
           </div>
           <div className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-3">
-            <a className={buttonVariants({ variant: "book", size: "hero", className: "@max-md:w-full" })} href={whatsappLink(text)} target="_blank" rel="noopener" onClick={() => setTimeout(() => setSent(true), 400)}>
+            <a className={buttonVariants({ variant: "book", size: "big", className: "@max-md:w-full" })} href={whatsappLink(text)} target="_blank" rel="noopener" onClick={() => setTimeout(() => setSent(true), 400)}>
               <HugeiconsIcon icon={WhatsappIcon} className="size-6" aria-hidden="true" />
               {b.send}
             </a>

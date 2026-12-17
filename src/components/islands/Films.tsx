@@ -109,7 +109,7 @@ export function Films({ lang, films }: { lang: Lang; films: FilmCard[] }) {
                 <div className="flex flex-wrap items-center gap-x-2 gap-y-2">
                   <Button
                     variant="book"
-                    size="hero"
+                    size="small"
                     onClick={() => {
                       setChoice({ service: "motion-graphics", liked: { kind: "film", title: show.title }, ...(!getChoice().sector && show.for.length === 1 && { sector: show.for[0] }) })
                       close(() => setTimeout(() => document.getElementById("book")?.scrollIntoView(), 180))
@@ -117,7 +117,7 @@ export function Films({ lang, films }: { lang: Lang; films: FilmCard[] }) {
                   >
                     {w.like}
                   </Button>
-                  <a href={show.url} onClick={(e) => leaveLayer(e.nativeEvent, show.url)} className={cn(buttonVariants({ variant: "ghost", size: "hero" }), "px-5")}>
+                  <a href={show.url} onClick={(e) => leaveLayer(e.nativeEvent, show.url)} className={cn(buttonVariants({ variant: "ghost", size: "small" }), "px-5")}>
                     {w.story}
                   </a>
                 </div>

@@ -18,7 +18,7 @@ const variants = cva(
           "bg-destructive/10 text-destructive hover:bg-destructive/20 focus-visible:border-destructive/40 focus-visible:ring-destructive/20 dark:bg-destructive/20 dark:hover:bg-destructive/30 dark:focus-visible:ring-destructive/40",
         link: "text-primary underline-offset-4 hover:underline",
         /* OG Media: Ennabi is kept for booking. Everything else is a quiet outline. */
-        book: "bg-primary text-white duration-300 hover:bg-foreground",
+        book: "bg-primary bg-clip-border text-white duration-300 hover:bg-foreground",
         line: "border-input bg-transparent duration-300 hover:border-foreground hover:bg-foreground hover:text-background",
       },
       size: {
@@ -31,9 +31,9 @@ const variants = cva(
         "icon-xs": "size-6 [&_svg:not([class*='size-'])]:size-3",
         "icon-sm": "size-8",
         "icon-lg": "size-10",
-        /* Comfortable for a thumb. */
+        /* Comfortable for a thumb: 44 everywhere. Only the last step, sending on WhatsApp, is bigger. */
         small: "min-h-11 gap-2 px-5 py-2 text-(length:--t5) leading-tight",
-        hero: "min-h-13 gap-2.5 px-7 py-2.5 text-(length:--t4) leading-tight",
+        big: "min-h-13 gap-2.5 px-7 py-2.5 text-(length:--t4) leading-tight",
       },
     },
     defaultVariants: {

@@ -73,13 +73,14 @@ const links = [
   .logo {
     justify-self: start;
     display: block;
-    width: 64px;
     padding-block: 8px;
     color: var(--primary);
   }
+  /* The same height as the booking button. */
   .logo :global(svg) {
     display: block;
-    width: 100%;
+    width: auto;
+    height: 44px;
   }
   nav.wide {
     display: flex;
@@ -183,8 +184,11 @@ const links = [
       grid-template-columns: 1fr auto;
       height: 68px;
     }
-    .logo {
-      width: 56px;
+  }
+  /* Very narrow phones: the work link is in the menu. */
+  @media (max-width: 349px) {
+    .near {
+      display: none;
     }
   }
   @media (prefers-reduced-motion: no-preference) {

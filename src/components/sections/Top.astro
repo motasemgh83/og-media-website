@@ -25,7 +25,7 @@ const { crumbs, kicker, title, lead, book, photo } = Astro.props
           <span class="h1">{title}</span>
         </h1>
         {photo && lead && <p class="lead">{lead}</p>}
-        {book && <a class={buttonVariants({ variant: "book", size: "hero" })} href="#book">{book}</a>}
+        {book && <a class={buttonVariants({ variant: "book", size: "small" })} href="#book">{book}</a>}
       </div>
     </div>
     {photo ? <div class="frame"><Photo {...photo} sizes="(max-width: 759px) 100vw, 60vw" eager /></div> : <p class="lead">{lead}</p>}

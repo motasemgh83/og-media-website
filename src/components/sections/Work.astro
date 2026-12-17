@@ -27,7 +27,7 @@ const list = films.filter((f) => f.slug !== except).map((f) => ({ slug: f.slug, 
       <p class="lead">{bare ? u.work.likedText : u.work.lead}</p>
       {
         bare ? (
-          <a class={buttonVariants({ variant: "book", size: "hero" })} href="#book">
+          <a class={buttonVariants({ variant: "book", size: "small" })} href="#book">
             {u.nav.book}
           </a>
         ) : (

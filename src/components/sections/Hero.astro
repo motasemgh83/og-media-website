@@ -28,7 +28,7 @@ const words = u.hero.craft.map((text, i) => ({ text, service: services.find((s) 
       </h1>
       <p class="lead">{u.hero.sub}</p>
       <div class="go">
-        <a class={buttonVariants({ variant: "book", size: "hero" })} href="#book">{u.nav.book}</a>
+        <a class={buttonVariants({ variant: "book", size: "small" })} href="#book">{u.nav.book}</a>
         <a class="link" href="#work">{u.hero.work}</a>
       </div>
     </div>
@@ -82,6 +82,11 @@ const words = u.hero.craft.map((text, i) => ({ text, service: services.find((s) 
     align-items: center;
     gap: 14px 28px;
     margin-top: 28px;
+    font-size: var(--t5);
+  }
+  .craft {
+    justify-self: end;
+    width: min(100%, 500px);
   }
   .panel {
     position: relative;
@@ -91,9 +96,9 @@ const words = u.hero.craft.map((text, i) => ({ text, service: services.find((s) 
   }
   .panel > svg {
     position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
+    inset: 8%;
+    width: 84%;
+    height: 84%;
   }
   path {
     fill: none;
@@ -159,9 +164,14 @@ const words = u.hero.craft.map((text, i) => ({ text, service: services.find((s) 
       color: var(--primary);
     }
   }
-  @media (max-width: 759px) {
+  @media (max-width: 999px) {
     .panel {
-      aspect-ratio: 5 / 4;
+      aspect-ratio: 4 / 3;
+    }
+  }
+  @media (max-width: 759px) {
+    .craft {
+      width: 100%;
     }
     /* The English words are longer and need two lines. */
     ul:lang(en) {
