@@ -8,6 +8,7 @@ on:
 
 permissions:
   contents: read
+  pages: read
 
 # One publish at a time. A newer push waits for the one that is running.
 concurrency:
@@ -27,8 +28,13 @@ jobs:
       - run: npm ci
       - run: npm run typecheck
       - run: npm run lint
+      # Says whether the site lives on its own domain or in a folder on github.io.
+      - uses: actions/configure-pages@v6
+        id: pages
       - run: npm run build
         env:
+          PAGES_ORIGIN: ${{ steps.pages.outputs.origin }}
+          PAGES_FOLDER: ${{ steps.pages.outputs.base_path }}
           ASTRO_TELEMETRY_DISABLED: 1
       - uses: actions/upload-pages-artifact@v5
         with:

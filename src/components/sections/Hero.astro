@@ -7,14 +7,14 @@ import { filmBySlug } from "@/data/films"
 import { defaultHeadline } from "@/data/sectors"
 import type { Lang } from "@/data/types"
 import { fill, ui } from "@/data/ui"
-import { href } from "@/lib/routes"
+import { base, href } from "@/lib/routes"
 
 const { lang } = Astro.props as { lang: Lang }
 const u = ui[lang]
 const film = filmBySlug("bistahal")
 const pic = (name: string) => ({
-  src: `/films/${film.slug}-${name}-s.webp`,
-  srcset: `/films/${film.slug}-${name}-s.webp 720w, /films/${film.slug}-${name}.webp 1280w`,
+  src: `${base}films/${film.slug}-${name}-s.webp`,
+  srcset: `${base}films/${film.slug}-${name}-s.webp 720w, ${base}films/${film.slug}-${name}.webp 1280w`,
   sizes: "(max-width: 759px) 92vw, (max-width: 1400px) 46vw, 620px",
   width: 1280,
   height: 1280,

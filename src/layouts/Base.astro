@@ -8,7 +8,7 @@ import Header from "@/components/site/Header.astro"
 import { site } from "@/config/site"
 import type { Lang } from "@/data/types"
 import { ui } from "@/data/ui"
-import { dir, href } from "@/lib/routes"
+import { abs, base, dir, href } from "@/lib/routes"
 import { graph, organization, website } from "@/lib/schema"
 
 interface Props {
@@ -21,9 +21,8 @@ interface Props {
   image?: string
   noindex?: boolean
 }
-const { lang, path, title, description, schema = [], image = `/og/${lang}.jpg`, noindex } = Astro.props
+const { lang, path, title, description, schema = [], image = `${base}og/${lang}.jpg`, noindex } = Astro.props
 const t = title.replace("{BRAND}", site.name)
-const abs = (p: string) => new URL(p, site.url).href
 const u = ui[lang]
 ---
 
@@ -61,9 +60,9 @@ const u = ui[lang]
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="theme-color" content="#ffffff" />
     <meta name="format-detection" content="telephone=no" />
-    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-    <link rel="icon" href="/icon-96.png" type="image/png" sizes="96x96" />
-    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="icon" href={`${base}favicon.svg`} type="image/svg+xml" />
+    <link rel="icon" href={`${base}icon-96.png`} type="image/png" sizes="96x96" />
+    <link rel="apple-touch-icon" href={`${base}apple-touch-icon.png`} />
     {(lang === "ar" ? [arabicTitles, arabic] : [elms]).map((f) => <link rel="preload" href={f} as="font" type="font/woff2" crossorigin />)}
     <slot name="head" />
     <script type="application/ld+json" set:html={graph([organization(lang), website(), ...schema])} />

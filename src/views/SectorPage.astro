@@ -11,7 +11,7 @@ import { seo } from "@/data/seo"
 import type { Lang, SectorId } from "@/data/types"
 import { fill, ui } from "@/data/ui"
 import Base from "@/layouts/Base.astro"
-import { href } from "@/lib/routes"
+import { base, href } from "@/lib/routes"
 import { crumbs as crumbSchema, faqSchema } from "@/lib/schema"
 
 const { lang, id } = Astro.props as { lang: Lang; id: SectorId }
@@ -25,7 +25,7 @@ const crumbs = [
 ]
 ---
 
-<Base {lang} {path} title={meta.title} description={meta.description} schema={[crumbSchema(crumbs), faqSchema(s.faq, lang)]} image={`/og/${lang}-${id}.jpg`}>
+<Base {lang} {path} title={meta.title} description={meta.description} schema={[crumbSchema(crumbs), faqSchema(s.faq, lang)]} image={`${base}og/${lang}-${id}.jpg`}>
   <Top {crumbs} kicker={meta.keyword} title={s.headline[lang].join(" ")} lead={s.lead[lang]} book={u.nav.book} photo={{ name: id, alt: alts[id][lang], shape: "sector" }} />
 
   <section class="section">

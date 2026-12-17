@@ -9,6 +9,7 @@ import type { Lang, SectorId, ServiceId } from "@/data/types"
 import { fill, ui } from "@/data/ui"
 import { message, nextDays, slots, whatsappLink, whenText, type Named } from "@/lib/booking"
 import { clearChoice, setChoice, type Choice } from "@/lib/choice"
+import { base } from "@/lib/routes"
 import { useChoice, usePicked } from "@/lib/use-choice"
 
 const noop = () => () => {}
@@ -163,7 +164,7 @@ export function Booking({ lang, sectors, services, sector, service, level: H = "
           {sectors.map((s) => (
             <Option key={s.id} on={c.sector === s.id} onClick={() => choose({ sector: s.id as SectorId })} className="flex-col items-stretch gap-2">
               {/* The same file the top of the home page uses, so it is already here. */}
-              <img src={`/photos/${s.id}-s.webp`} srcSet={`/photos/${s.id}-xs.webp 400w, /photos/${s.id}-s.webp 800w`} sizes="170px" alt="" width={800} height={640} loading="lazy" className="aspect-[3/2] w-full rounded-xl object-cover" />
+              <img src={`${base}photos/${s.id}-s.webp`} srcSet={`${base}photos/${s.id}-xs.webp 400w, ${base}photos/${s.id}-s.webp 800w`} sizes="170px" alt="" width={800} height={640} loading="lazy" className="aspect-[3/2] w-full rounded-xl object-cover" />
               <span className="px-1 pb-1 text-(length:--t5) @md:text-(length:--t4)">{s.name}</span>
             </Option>
           ))}

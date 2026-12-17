@@ -3,14 +3,13 @@ import { site } from "@/config/site"
 import type { Film } from "@/data/films"
 import type { Service } from "@/data/services"
 import type { Lang, QA } from "@/data/types"
-import { href } from "./routes"
+import { abs, base, href } from "./routes"
 
 type Json = Record<string, unknown>
-const abs = (p: string) => new URL(p, site.url).href
 const clean = (o: Json): Json =>
   Object.fromEntries(Object.entries(o).filter(([, v]) => v !== "" && v !== undefined && !(Array.isArray(v) && v.length === 0)))
 
-const ORG = abs("/#org")
+const ORG = abs(`${base}#org`)
 
 export function organization(lang: Lang): Json {
   const a = site.address
@@ -21,9 +20,9 @@ export function organization(lang: Lang): Json {
     "@id": ORG,
     name: site.name,
     legalName: site.legalName,
-    url: abs("/"),
-    logo: abs("/icon-512.png"),
-    image: abs("/og/ar.jpg"),
+    url: abs(base),
+    logo: abs(`${base}icon-512.png`),
+    image: abs(`${base}og/ar.jpg`),
     telephone: site.phone,
     email: site.email,
     hasMap: full ? a.map : "",
@@ -40,9 +39,9 @@ export function organization(lang: Lang): Json {
 
 export const website = (): Json => ({
   "@type": "WebSite",
-  "@id": abs("/#site"),
+  "@id": abs(`${base}#site`),
   name: site.name,
-  url: abs("/"),
+  url: abs(base),
   inLanguage: ["ar", "en"],
   publisher: { "@id": ORG },
 })
@@ -60,8 +59,8 @@ export const videoSchema = (f: Film, lang: Lang): Json => ({
   "@type": "VideoObject",
   name: f.title[lang],
   description: f.described[lang],
-  thumbnailUrl: [abs(`/films/${f.slug}.webp`)],
-  contentUrl: abs(`/films/${f.slug}.mp4`),
+  thumbnailUrl: [abs(`${base}films/${f.slug}.webp`)],
+  contentUrl: abs(`${base}films/${f.slug}.mp4`),
   uploadDate: `${f.date}T12:00:00+03:00`,
   duration: f.duration,
   inLanguage: "ar",

@@ -1,4 +1,6 @@
 ---
+import { base } from "@/lib/routes"
+
 /** A photo from public/photos, in three sizes. Made with scripts/photo.py. */
 interface Props {
   name: string
@@ -15,8 +17,8 @@ const [w, h] = { sector: [1600, 1280], service: [1280, 1600], wide: [2400, 1200]
 ---
 
 <img
-  src={`/photos/${name}-s.webp`}
-  srcset={`/photos/${name}-xs.webp ${w / 4}w, /photos/${name}-s.webp ${w / 2}w, /photos/${name}.webp ${w}w`}
+  src={`${base}photos/${name}-s.webp`}
+  srcset={`${base}photos/${name}-xs.webp ${w / 4}w, ${base}photos/${name}-s.webp ${w / 2}w, ${base}photos/${name}.webp ${w}w`}
   {sizes}
   width={w}
   height={h}

@@ -6,6 +6,7 @@ import type { Lang, SectorId } from "@/data/types"
 import { ui } from "@/data/ui"
 import { getChoice, setChoice } from "@/lib/choice"
 import { leaveLayer, openLayer } from "@/lib/layer"
+import { base } from "@/lib/routes"
 import { cn } from "@/lib/utils"
 
 export type FilmCard = { slug: string; title: string; line: string; url: string; for: SectorId[] }
@@ -87,8 +88,8 @@ export function Films({ lang, films }: { lang: Lang; films: FilmCard[] }) {
             >
               <span className="frame">
                 {/* A poster attribute always loads at once. A lazy picture under the video waits until it is needed. */}
-                <img src={`/films/${f.slug}.webp`} srcSet={`/films/${f.slug}-s.webp 540w, /films/${f.slug}.webp 864w`} sizes="(max-width: 759px) min(62vw, 280px), (max-width: 999px) 30vw, 300px" alt="" width={864} height={1536} loading="lazy" decoding="async" />
-                <video src={`/films/${f.slug}-loop.mp4`} muted loop playsInline preload="none" onPlaying={(e) => (e.currentTarget.dataset.on = "")} onPause={(e) => delete e.currentTarget.dataset.on} tabIndex={-1} aria-hidden="true" width={540} height={960} />
+                <img src={`${base}films/${f.slug}.webp`} srcSet={`${base}films/${f.slug}-s.webp 540w, ${base}films/${f.slug}.webp 864w`} sizes="(max-width: 759px) min(62vw, 280px), (max-width: 999px) 30vw, 300px" alt="" width={864} height={1536} loading="lazy" decoding="async" />
+                <video src={`${base}films/${f.slug}-loop.mp4`} muted loop playsInline preload="none" onPlaying={(e) => (e.currentTarget.dataset.on = "")} onPause={(e) => delete e.currentTarget.dataset.on} tabIndex={-1} aria-hidden="true" width={540} height={960} />
                 <span className="play" aria-hidden="true">
                   <svg viewBox="0 0 24 24" width="18" height="18">
                     <path d="M8 5v14l11-7z" fill="currentColor" />
@@ -115,7 +116,7 @@ export function Films({ lang, films }: { lang: Lang; films: FilmCard[] }) {
         >
           {show && (
             <>
-              <video ref={film} key={show.slug} src={`/films/${show.slug}.mp4`} poster={`/films/${show.slug}.webp`} controls autoPlay playsInline className="size-full min-h-0 bg-foreground object-contain md:aspect-9/16 md:w-auto" />
+              <video ref={film} key={show.slug} src={`${base}films/${show.slug}.mp4`} poster={`${base}films/${show.slug}.webp`} controls autoPlay playsInline className="size-full min-h-0 bg-foreground object-contain md:aspect-9/16 md:w-auto" />
               <div className="flex flex-col justify-end gap-2 p-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] md:gap-3 md:p-9">
                 <DialogTitle className="text-(length:--t2) leading-snug font-medium">{show.title}</DialogTitle>
                 <DialogDescription className="text-(length:--t4) max-md:hidden md:mb-3">{show.line}</DialogDescription>

@@ -2,6 +2,7 @@
 import { buttonVariants } from "@/components/ui/button"
 import { ui } from "@/data/ui"
 import Base from "@/layouts/Base.astro"
+import { href } from "@/lib/routes"
 const n = ui.ar.notFound
 const e = ui.en.notFound
 ---
@@ -12,8 +13,8 @@ const e = ui.en.notFound
     <p class="lead">{n.text}</p>
     <p class="lead" lang="en" dir="ltr" style="text-align: right">{e.title}</p>
     <div class="mt-5 flex flex-wrap gap-3">
-      <a class={buttonVariants({ variant: "book", size: "hero" })} href="/">{n.home}</a>
-      <a class={buttonVariants({ variant: "line", size: "hero" })} href="/en/" lang="en">{e.home}</a>
+      <a class={buttonVariants({ variant: "book", size: "hero" })} href={href("ar")}>{n.home}</a>
+      <a class={buttonVariants({ variant: "line", size: "hero" })} href={href("en")} lang="en">{e.home}</a>
     </div>
   </section>
 </Base>

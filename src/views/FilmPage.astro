@@ -7,7 +7,7 @@ import { filmBySlug } from "@/data/films"
 import type { Lang } from "@/data/types"
 import { fill, ui } from "@/data/ui"
 import Base from "@/layouts/Base.astro"
-import { href } from "@/lib/routes"
+import { base, href } from "@/lib/routes"
 import { crumbs as crumbSchema, videoSchema } from "@/lib/schema"
 
 const { lang, slug } = Astro.props as { lang: Lang; slug: string }
@@ -23,7 +23,7 @@ const title = lang === "ar" ? `${f.title.ar}: فيلم موشن جرافيك | {
 const description = lang === "ar" ? `${f.line.ar} فيلم موشن جرافيك مدّته ${f.seconds} ثانية: الفكرة والرسم والحركة والصوت. شاهد كيف صُنع واحجز فيلمًا مثله لمشروعك.` : `${f.line.en} A ${f.seconds}-second motion graphics film made in Jordan. See the idea and book one like it.`
 ---
 
-<Base {lang} {path} {title} {description} schema={[crumbSchema(crumbs), videoSchema(f, lang)]} image={`/og/${lang}-${slug}.jpg`}>
+<Base {lang} {path} {title} {description} schema={[crumbSchema(crumbs), videoSchema(f, lang)]} image={`${base}og/${lang}-${slug}.jpg`}>
   <article data-liked={f.title[lang]}>
     <div class="wrap half">
       <div class="text">
@@ -41,7 +41,7 @@ const description = lang === "ar" ? `${f.line.ar} فيلم موشن جرافيك
         </div>
       </div>
       <div class="frame">
-        <video id="film" src={`/films/${slug}.mp4`} poster={`/films/${slug}.webp`} controls playsinline preload="metadata" width="720" height="1280" aria-describedby="words"></video>
+        <video id="film" src={`${base}films/${slug}.mp4`} poster={`${base}films/${slug}.webp`} controls playsinline preload="metadata" width="720" height="1280" aria-describedby="words"></video>
         <p class="small">{fill(u.work.seconds, { n: f.seconds })}</p>
       </div>
     </div>
@@ -49,7 +49,7 @@ const description = lang === "ar" ? `${f.line.ar} فيلم موشن جرافيك
   <section class="section">
     <div class="wrap half">
       <div class="frame still">
-        <img src={`/films/${slug}-still-s.webp`} srcset={`/films/${slug}-still-s.webp 720w, /films/${slug}-still.webp 1280w`} sizes="(max-width: 759px) 92vw, 46vw" width="1280" height="1280" alt="" loading="lazy" decoding="async" />
+        <img src={`${base}films/${slug}-still-s.webp`} srcset={`${base}films/${slug}-still-s.webp 720w, ${base}films/${slug}-still.webp 1280w`} sizes="(max-width: 759px) 92vw, 46vw" width="1280" height="1280" alt="" loading="lazy" decoding="async" />
       </div>
       <div class="text why">
         <p class="small">{fill(u.work.at, { n: Math.round(f.still.at), m: f.seconds })}</p>

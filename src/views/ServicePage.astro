@@ -10,7 +10,7 @@ import { serviceById, services } from "@/data/services"
 import type { Lang, ServiceId } from "@/data/types"
 import { ui } from "@/data/ui"
 import Base from "@/layouts/Base.astro"
-import { href } from "@/lib/routes"
+import { base, href } from "@/lib/routes"
 import { crumbs as crumbSchema, faqSchema, serviceSchema } from "@/lib/schema"
 
 const { lang, id } = Astro.props as { lang: Lang; id: ServiceId }
@@ -26,7 +26,7 @@ const crumbs = [
 const hasFilms = id === "motion-graphics" || id === "video-production"
 ---
 
-<Base {lang} {path} title={meta.title} description={meta.description} schema={[serviceSchema(s, lang), crumbSchema(crumbs), faqSchema(s.faq, lang)]} image={`/og/${lang}-${id}.jpg`}>
+<Base {lang} {path} title={meta.title} description={meta.description} schema={[serviceSchema(s, lang), crumbSchema(crumbs), faqSchema(s.faq, lang)]} image={`${base}og/${lang}-${id}.jpg`}>
   <Top {crumbs} kicker={meta.keyword} title={s.promise[lang]} lead={s.intro[lang]} book={u.nav.book} photo={{ name: id, alt: alts[id][lang], shape: "service" }} />
 
   <section class="section">
